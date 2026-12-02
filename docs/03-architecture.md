@@ -97,3 +97,9 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 - **Consequence:** a plugin can crash or stall the host, including the planner. The protections that don't depend on the host are the module-side rules already decided: the 50 ms motion link-loss stop, the ~2 s heater timeout, the stop line, and local thermal runaway and driver fault protection. A host crash therefore ends in a safe state, but the print is lost.
 - **Host crash or restart mid-print:** the host restarts to a clean idle state and **the print is lost** (Jonathan's choice). **Power-loss recovery is dropped** (Jonathan: lost power means a lost print; the Phase 2 inventory row is updated from Port to Drop). So the host saves no print state for resumption, and nothing in this phase needs a continuous state-saving requirement.
 - Open: how the toolkit exposes capabilities (the "sanity checks" on what a plugin asks for); whether a plugin must declare what it touches; how a crashed or stalled host is detected and restarted.
+
+### Feeding G-code to the planner
+
+- **The host pre-processes the whole job before the print starts** (Jonathan's choice). The file is converted into planned moves up front, so a slow or failing drive can't starve the planner during the print. Cost: a start delay for large files, and space for the result.
+- **Tension to resolve:** a fully pre-planned job conflicts with things that change at run time: speed and flow overrides (`M220`/`M221`), exclude object, pause and park, macros that read machine state or wait for conditions, and plugins. These need a rule for re-planning the not-yet-executed part of the job (open).
+- Open: where the pre-processed result is stored; how big a start delay is acceptable (a target, e.g. for a typical file); progress and estimate display while processing.
