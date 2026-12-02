@@ -113,7 +113,7 @@ Every row traces to a goal in `docs/01-goals.md` (P1–P4, S1–S10, C1–C5, G1
 
 ## Area 6 — Hardware support and expansion
 
-Jonathan's stated preference: **CAN FD between all modules**. Per the phase rules, bus names wait for Phase 4. It stays a parked hypothesis there, and the rows below state the functional requirements it must satisfy.
+Jonathan's stated preference: **CAN FD between all modules**. Jonathan has since made this a **hard constraint (C6 in the goals doc)**. The rows below state the functional requirements it must satisfy.
 
 | Klipper feature | Class | Reason | Goal |
 |---|---|---|---|

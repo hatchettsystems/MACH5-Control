@@ -68,6 +68,7 @@ Open: "No SBC" (P1) is covered as constraint C1. See Open questions.
   - Note: because of the manufacturer restriction this is *not* OSI "open source"; call it source-available in public materials. Third-party **printers** are supported (users and hobbyist builders), but commercial machine vendors need a commercial license from Hatchett (perpetual or per-machine).
 - **C5. Light network footprint.** The machine serves only its configuration file and state/telemetry. Printers relay their state to the management tool on their own; the tool can also query a printer whose state it doesn't know. *Live* (high-rate) telemetry is sent only while a printer is actively being observed, to save network bandwidth and machine resources.
 - **C4. Standard G-code compatibility.** Standard motion/temperature G-code as emitted by common slicers (G0/G1/G2/G3, G28, G90/G91, M104/M109/M140/M190, M106/M107 and similar) works unchanged. Built-in Klipper-specific commands (e.g. `SET_VELOCITY_LIMIT`) are not covered. User-defined macros such as `PRINT_START` are not part of Klipper itself; MACH5 supports them through its own macro facility (G3).
+- **C6. CAN FD between all modules.** Fixed by Jonathan during Phase 2 (previously a parked hypothesis). Phase 3 may assume its limits (bandwidth, frame size, latency); Phase 3 requirements still stay functional.
 
 ## Non-goals
 
