@@ -54,7 +54,8 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 ### Pause, cancel and emergency stop
 
 - **Pause/cancel:** A broadcast stop command flushes every module's queue, and all modules decelerate together so the path is kept. The host remembers where every axis stopped, so **resume continues exactly from the stopped point**. Klipper's multi-second pause latency is not acceptable.
-- **How all modules stop along the path** while the host owns planning is **open** (see below).
+- **After the stop, a park move.** On pause, the toolhead then moves to a **predetermined pause location at a reduced speed**, as in Klipper. This is an ordinary host-planned move. On resume, the toolhead returns to the stopped point and the print continues (Jonathan).
+- **How all modules stop along the path** in the first moments, before the park move, is **open**: the park move doesn't answer it, because the host can't re-plan within the 20 ms budget.
 - **Emergency stop:** Separate from pause. Immediate, with no planned deceleration. What it does to motors and heaters follows the tiered fault response (inventory Area 7 review).
 
 ### Open for this layer
