@@ -80,18 +80,18 @@ Open: "No SBC" (P1) is covered as constraint C1. See Open questions.
 ## Secondary goals
 
 - **G1.** One-time Klipper `printer.cfg` import tool, to ease migration.
-- **G3.** User-defined macros: users can define their own named macros (e.g. `PRINT_START`, `PRINT_END`) and call them from G-code, as they can in Klipper. Authoring happens in the desktop tool (U2) and is **visual and node-based first**, so non-programmers can build them (serves hobbyist audience and ease of setup). A text form is optional for power users and must stay equivalent to the visual form. Whether the text syntax matches Klipper's Jinja-style templating is open (see Open questions).
+- **G3.** User-defined macros: users can define their own named macros (e.g. `PRINT_START`, `PRINT_END`) and call them from G-code, as they can in Klipper. Authoring happens in the desktop tool (U2) and is **visual and node-based first**, so non-programmers can build them (serves hobbyist audience and ease of setup). A text form is optional for power users and must stay equivalent to the visual form. The text form uses **MACH5's own syntax**, not Klipper's Jinja templating. The syntax must be **highly readable, simple to learn, and powerful enough** for what macros need to do. The Klipper import tool (G1) translates Klipper macros into it.
 - **G2.** Let the user point MACH5 at a tunnel or gateway they supply and manage (configuration support only; Hatchett provides and operates no such service).
 
 ## Open questions
 
-1. **License text** for C3: intent is recorded above; the actual license (custom, or a base like GPLv3/PolyForm plus a manufacturer clause) needs an ADR and legal review. 
+1. **License text** for C3: intent is recorded above. A preliminary draft for legal review is in `docs/decisions/0001-license.md`. Awaiting counsel.
 2. ~~Klipper config/plugin compatibility~~ Resolved: import tool only (G1); no runtime compatibility.
 3. ~~Cloud/remote access service~~ Resolved: non-goal for Hatchett to host; user-supplied tunnel/gateway pointer is a goal (G2).
 4. ~~Numeric targets~~ Resolved: fleet (S5–S8) and third-party onboarding (S9).
 5. ~~Scope of G-code compatibility~~ Resolved: standard G-code only (C4).
 6. ~~Timeline, budget, team size~~ Resolved: none to record.
-7. **Macro text form (G3):** the optional text form of a macro: Klipper-compatible Jinja templating, or its own syntax? The import tool (G1) would translate Klipper macros into the visual/text form.
+7. ~~Macro text form~~ Resolved: own syntax; highly readable, simple to learn, powerful enough (G3). What "powerful enough" requires is a Phase 2 question, answered from Klipper's real macro usage.
 8. ~~Telemetry vs fleet overview~~ Resolved: printers relay their state; the tool can query when it doesn't know (C5).
 9. ~~Macro editor location~~ Resolved: desktop tool (U2).
 10. ~~Web page vs desktop tool~~ Resolved: no browser page; desktop tool now, mobile app (iOS/Android) later (U3).
