@@ -61,3 +61,14 @@ Every row traces to a goal in `docs/01-goals.md` (P1–P4, S1–S10, C1–C5, G1
 | Heater-linked fans (`heater_fan`) | **Port** | Hotend cooling must be automatic. | S1, S3 |
 | Temperature-controlled fans (`temperature_fan`, `controller_fan`) | **Port** | Chamber and electronics cooling. | S1 |
 | Tachometer feedback and stall detection | **Port** | Fan failure is a reliability risk. The reaction to a failed fan (alert, pause, heaters off) needs a decision in Phase 3. | S1 |
+
+## Area 3 — Homing, probing and bed leveling
+
+### Calibration and compensation
+
+| Klipper feature | Class | Reason | Goal |
+|---|---|---|---|
+| Bed mesh (`bed_mesh`) | **Port** | Z correction across the bed during a print. | P2, S2 |
+| Automatic Z home / Z offset | **Port** | No manual paper-test. Supports zero manual config. | S3 |
+| Gantry leveling (`z_tilt`, `quad_gantry_level`) | **Port** | Multi-motor Z leveling. | P2, S2, third-party printers |
+| Axis twist compensation, skew correction | **Port** | Corrects probe error from X-axis twist and frame skew. | P2, S2 |
