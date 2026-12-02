@@ -109,7 +109,7 @@ Every row traces to a goal in `docs/01-goals.md` (P1–P4, S1–S10, C1–C5, G1
 | LEDs and lighting (addressable strips, simple lights, effects) | **Port** | Status and chamber lighting, usable from macros. | Audience, G3 |
 | Generic I/O (output pins, relays, servos, buttons, switches) | **Port** | Needed for user-built add-ons and macros. | G3, third-party printers |
 | Software power control | **Port** | Switch printer power from the machine. | Audience |
-| Power-loss recovery (resume after an outage) | **Port** | A power cut mustn't lose a print. Behavior details are decided in Phase 3. | S1 |
+| Power-loss recovery (resume after an outage) | **Drop** (changed in Phase 3) | Jonathan: power-loss recovery isn't useful on modern machines; lost power means a lost print. Originally Port. | S1 |
 
 ## Area 6 — Hardware support and expansion
 
