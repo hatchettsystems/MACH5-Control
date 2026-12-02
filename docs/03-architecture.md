@@ -18,37 +18,47 @@ Interviewed bottom-up, because motion timing sets the budgets for everything abo
 
 ### Responsibility split
 
-- **Modules plan their own moves.** A motion module does the S-curve planning for its own axes locally. It does not replay a host-computed step list.
-- **Modules are clock-synchronized**, so separate modules driving coordinated axes stay aligned. (Inventory Area 6: module protocol with clock sync.)
-- Decision recorded in `docs/decisions/0002-distributed-motion-planning.md`.
+**The host owns all planning. Modules execute.** (Jonathan first chose module-side planning, then reversed it and delegated the redistribution; this is Claude's split, pending confirmation of the open items below. See `docs/decisions/0002-distributed-motion-planning.md`.)
 
-- **The host does look-ahead.** It sees the whole queue and all axes, and decides corner speeds. Each move is sent with **entry and exit speeds**, and the module plans the S-curve between them within its limits. Modules on different axes therefore never disagree on corner speeds. (Recommended by Claude, confirmed by Jonathan.)
-- **Starvation rule:** if a module's move queue runs dry, it **decelerates safely to a stop on its own** without waiting for the host.
-- **Link failure is tiered by cause.** A **brief loss** (a few missed messages) rides through on the queued moves. A **confirmed loss** of the host or network makes the module decelerate to a stop under controlled deceleration (within its jerk and acceleration limits) and hold. The thresholds ("brief" versus "confirmed") are set in the timing budget below.
-
-### Where each motion feature is applied
-
-| Feature | Applied by | Notes |
+| Responsibility | Owner | Notes |
 |---|---|---|
-| Arcs (`G2`/`G3`) | **Host**, as true arcs | Arcs stay arcs in the path sent to modules, so modules must accept arc moves, not only straight segments. |
-| Input shaping | **Host**, on the path | Output is consistent across modules because it is computed once. |
-| S-curve profile (jerk-limited) | **Modules**, for their own axes | Between the entry and exit speeds the host provides. |
-| Pressure advance | **Modules**, for the extruder axes | Local to the module driving the extruder. |
+| Kinematics (axis description to per-axis motion) | **Host** | Modules need only their own limits, not the machine's kinematics. |
+| Look-ahead and corner speeds | **Host** | Sees the whole queue and all axes. |
+| S-curve (jerk-limited) profile | **Host** | Produces compact per-axis trajectory segments. |
+| Arcs (`G2`/`G3`) | **Host**, as true arcs | Turned into per-axis trajectories, not line segments. |
+| Input shaping | **Host** | Applied once, consistent across axes. |
+| Pressure advance | **Host**, as part of the extruder trajectory | |
+| Executing a trajectory (step or commutation timing) against the shared clock | **Module** | Includes closed-loop control on modules that support it. |
+| Move queue and queue-starvation behavior | **Module** | If the queue runs dry, decelerate safely to a stop on its own. |
+| Link-loss detection and response | **Module** | See below. |
+| Controlled stop primitive | **Module** | A small, fixed capability (not planning). See pause below. |
+| Clock synchronization | **Module and host protocol** | Modules share a time base. |
 
-Open: how input shaping on the host interacts with entry/exit speeds and the S-curve (e.g. whether shaping changes corner speeds), and the module interface for arc moves.
+### Data flow (host to module)
+
+Compact **per-axis trajectory segments** with start timestamps in the shared time base, kept ~200 ms ahead. Not step lists. Segment format and encoding are for the interfaces section later.
 
 ### Timing budget
 
 | Budget | Value | Why |
 |---|---|---|
 | Clock agreement between any two motion modules, during a print | **≤ 10 µs** | At 500 mm/s a 10 µs error is about 5 µm of position difference, well below print resolution (S2). Chosen by Jonathan. |
+| Move queue depth (how far ahead the host keeps each module) | **~200 ms** | Rides through short network hiccups. Pause no longer waits for the queue, since it flushes it. |
 | Confirmed link loss (no host messages) | **50 ms** | Shorter than the ~200 ms queue, so a module starts its safe stop with the queue still full. Risk: a busy host or network glitch beyond 50 ms stops a print, which counts against S1; watch this in soak testing. |
 | Pause/cancel: command to deceleration start on every module | **≤ 20 ms** | Pause should respond as fast as an e-stop (Jonathan). Physically the carriage still decelerates within its jerk and acceleration limits. |
-| Move queue depth (how far ahead the host keeps each module) | **~200 ms** | Rides through short network hiccups. Pause no longer waits for the queue, since it flushes it. |
+
+### Link failure
+
+**Tiered by cause.** A brief loss (a few missed messages) rides through on the queued segments. A confirmed loss (50 ms with no host messages) makes the module decelerate to a stop under controlled deceleration and hold.
 
 ### Pause, cancel and emergency stop
 
-- **Pause/cancel:** A broadcast **stop command** flushes every module's queue. All modules decelerate together along the same path at a shared stop time. The host remembers where every axis stopped, so **resume continues exactly from the stopped point**. Klipper's multi-second pause latency is not acceptable.
+- **Pause/cancel:** A broadcast stop command flushes every module's queue, and all modules decelerate together so the path is kept. The host remembers where every axis stopped, so **resume continues exactly from the stopped point**. Klipper's multi-second pause latency is not acceptable.
+- **How all modules stop along the path** while the host owns planning is **open** (see below).
 - **Emergency stop:** Separate from pause. Immediate, with no planned deceleration. What it does to motors and heaters follows the tiered fault response (inventory Area 7 review).
 
-Open for this layer (interview continues): how input shaping on the host interacts with entry/exit speeds; the module interface for arc moves; how the host and modules agree on one definition of the planner.
+### Open for this layer
+
+- How pause keeps all axes on the path when the host owns planning (a small module-side stop primitive, or a host-prepared stop trajectory that always sits in the queue).
+- How the host is notified of the actual stopped position (feedback rate and accuracy).
+- Segment format and the interface (interfaces section).
