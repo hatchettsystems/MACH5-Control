@@ -81,3 +81,12 @@ Every row traces to a goal in `docs/01-goals.md` (P1–P4, S1–S10, C1–C5, G1
 | Sensorless homing | **Port** | Stall-detection homing with no switch. | Third-party printers |
 | Contact probes (pins, docked/magnetic, strain-gauge nozzle probes) | **Port** | Common across hobbyist machines. | Audience, third-party printers |
 | Non-contact probes (inductive, eddy-current) | **Port** | Fast, accurate and supports automatic calibration. | S2, S3 |
+
+### Manual calibration aids
+
+| Klipper feature | Class | Reason | Goal |
+|---|---|---|---|
+| Manual probe (paper test) | **Port** | Machines without a probe, and fallback. | Third-party printers, S9 |
+| Bed screw adjustment helpers (`screws_tilt_adjust`, `bed_screws`) | **Port** | Hobbyist bed leveling. | Audience |
+| Delta calibration | **Port** | Needed for the delta preset (Area 1). | Third-party printers |
+| Probe accuracy / repeatability tests | **Port** | Lets users and tests check probe health. | S1 |
