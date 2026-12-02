@@ -88,3 +88,11 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 - **Timestamped streams over the module network.** Probe and accelerometer modules send readings stamped with the shared clock (≤ 10 µs agreement). The host matches readings to motion by time. No dedicated trigger line (Jonathan's choice; consistent with the parked "talks to host over bus" idea).
 - Consequence: a probe touch is found by the host from the stream, so the stop on contact depends on host reaction time plus the stop trajectory (pause/stop path, ≤ 20 ms). The probing speed must be chosen with that in mind.
 - Open: how a module itself can trigger an immediate stop on probe contact without waiting for the host (a module-side rule, if needed for probing accuracy); stream rates and bandwidth.
+
+## Layer 3 — Host
+
+### Plugin code
+
+- **Plugin code runs in the same environment as the host**, with full access, as Klipper extras do (Jonathan's choice). It is the user's machine and responsibility, consistent with the Phase 2 extension row and with S1 being measured without plugins.
+- **Consequence:** a plugin can crash or stall the host, including the planner. The protections that don't depend on the host are the module-side rules already decided: the 50 ms motion link-loss stop, the ~2 s heater timeout, the stop line, and local thermal runaway and driver fault protection. A host crash therefore ends in a safe state, but the print is lost.
+- Open: how the toolkit exposes capabilities (the "sanity checks" on what a plugin asks for); whether a plugin must declare what it touches; how a crashed or stalled host is detected and restarted, and what survives a restart (print position for recovery).
