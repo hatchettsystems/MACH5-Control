@@ -62,4 +62,4 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 ### Open for this layer
 
 - Bus bandwidth budget with the stop trajectory included (see Pause).
-- - Segment format and the interface (interfaces section).
+- Segment format and the interface (interfaces section).
