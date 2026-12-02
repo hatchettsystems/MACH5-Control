@@ -1,29 +1,34 @@
-# 0002 — Distributed motion planning
+# 0002 — Motion planning ownership (host plans, modules execute)
 
-Status: **PROPOSED** (Jonathan chose the direction; consequences still being worked out in Phase 3)
+Status: **PROPOSED** (direction chosen by Jonathan; split confirmed in Phase 3)
 
-Traces to: P2 / S2 (print quality at least equal to Klipper at equal or higher acceleration), C6 (CAN FD between all modules), S1 (reliability), Area 1 and Area 6 of the inventory (generic axis description, clock-synced module protocol).
+File name kept from an earlier draft that chose module-side planning.
+
+Traces to: P2 / S2 (print quality at least equal to Klipper), C6 (CAN FD between all modules), S1 (reliability), S9 (third-party boards), Area 1 and Area 6 of the inventory.
 
 ## Context
 
-MACH5 uses a third-order S-curve (jerk-limited) motion profile and runs motion on separate modules joined by a CAN FD network. Klipper's approach has the host compute every step time and the controller replay it, which needs a lot of bus traffic at high step rates and ties timing to host and network latency.
+MACH5 uses a third-order S-curve (jerk-limited) motion profile, with motion on separate modules joined by a CAN FD network. Klipper has the host compute every step time and the controller replay it, which needs a lot of bus traffic at high step rates.
 
 ## Options
 
-1. **Host sends compact trajectory segments**; modules generate step timing locally.
+1. **Host plans; modules execute compact trajectory segments** against a shared clock.
 2. **Host sends timestamped step events** (Klipper's approach).
-3. **Modules plan their own moves**, kept in sync. The host sends higher-level moves.
+3. **Modules plan their own moves**, kept in sync.
+
+## History
+
+Jonathan first chose option 3, then reversed it: "Host should own planning. Redistribute responsibilities as you see best fit." Claude's redistribution is option 1.
 
 ## Decision
 
-Option 3. Modules plan their own moves and are clock-synchronized. (Chosen by Jonathan.)
+Option 1. The host owns kinematics, look-ahead, the S-curve, true arcs, input shaping and pressure advance. Modules execute per-axis trajectory segments against the shared clock, run closed-loop control locally, and own the behaviors that cannot wait for the host (queue starvation, link loss, controlled stop).
 
 ## Consequences
 
-- Bus traffic stays low, and motion timing doesn't depend on network latency during a move.
-- Each motion module needs the part of the **axis description** (Area 1) that covers its own axes: kinematics, limits and jerk.
-- Planning logic exists on the modules as well as on the host. Planner behavior must be identical across modules, so one definition is shared across all of them. Needs confirming in Phase 3.
-- **Look-ahead is on the host.** Each move is sent with entry and exit speeds, so modules never disagree on corner speeds. A module that runs out of queued moves decelerates safely to a stop by itself.
-- Coordination between axes on different modules still needs explicit rules (open in Phase 3).
-- Reliability: a module reaches a safe state on its own if the network or host fails mid-move. **Tiered by cause:** a brief loss rides through on the queue, and a confirmed loss means controlled deceleration to a stop and hold. Thresholds are in the timing budget.
-- Clock sync accuracy becomes a measurable requirement (timing budget, Phase 3).
+- **One planner** on the host. There is no risk of modules disagreeing on corner speeds, and no shared-planner problem.
+- **Simple modules**: each needs only its own limits, not the machine's kinematics. This helps third-party boards (S9) and reliability (S1).
+- Low bus traffic: compact segments, not step lists.
+- Execution depends on clock sync (≤ 10 µs).
+- Modules must still protect themselves: starvation and confirmed link loss (50 ms) each trigger a controlled stop. Queue depth ~200 ms.
+- **Open:** how a pause keeps all axes on the path (module-side stop primitive vs a host-prepared stop trajectory in the queue); stopped-position feedback to the host.
