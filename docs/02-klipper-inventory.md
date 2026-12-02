@@ -99,3 +99,13 @@ Every row traces to a goal in `docs/01-goals.md` (P1–P4, S1–S10, C1–C5, G1
 | Input shaping / resonance compensation (with accelerometer measurement) | **Port** (capability) | Ringing reduction, needed for the Klipper-baseline comparison. How it combines with the S-curve profile (which already smooths acceleration) is a Phase 3 question. | P2, S2 |
 | Firmware retraction (`G10`/`G11`), rotation-distance calibration, extrusion limits, cold-extrusion protection | **Port** | Standard behavior and basic protection. | S1, C4 |
 | Multiple extruders and tool changing | **Port** | Includes tool offsets and swap handling, using the auxiliary axes from Area 1 where needed. | Audience, third-party printers |
+
+## Area 5 — Peripherals
+
+| Klipper feature | Class | Reason | Goal |
+|---|---|---|---|
+| Filament runout and motion (jam) sensors | **Port** | Pause instead of failing a print. | S1 |
+| LEDs and lighting (addressable strips, simple lights, effects) | **Port** | Status and chamber lighting, usable from macros. | Audience, G3 |
+| Generic I/O (output pins, relays, servos, buttons, switches) | **Port** | Needed for user-built add-ons and macros. | G3, third-party printers |
+| Software power control | **Port** | Switch printer power from the machine. | Audience |
+| Power-loss recovery (resume after an outage) | **Port** | A power cut mustn't lose a print. Behavior details are decided in Phase 3. | S1 |
