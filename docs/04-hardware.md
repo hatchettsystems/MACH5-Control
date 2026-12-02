@@ -228,3 +228,17 @@ Open: pick the host part (check high-speed USB, RAM and supply); confirm the bri
 - Stock and alternates for each candidate.
 - Antenna type and placement on the machine (a metal enclosure hurts range).
 - Throughput is expected to be enough: even ~8–10 Mbit/s uploads a 100 MB job in about 90 s, and Wi-Fi is not on the real-time motion path.
+
+### Update: Wi-Fi must be dual-band (2.4 and 5 GHz) — Jonathan
+
+- **ST67W611M1: fails.** ST's product page lists it as a **2.4 GHz** RF transceiver (Wi-Fi 6). The datasheet (DS14784) could not be opened to confirm. **Silicon Labs WFM200S: fails** (2.4 GHz only).
+- **Dual-band leads (from web results; verify):**
+
+| Part | Radio | Host interface | Notes |
+|---|---|---|---|
+| Murata Type 1MW (Infineon CYW43455) | 2.4/5 GHz, Wi-Fi 5, Bluetooth 5.0 | SDIO v3.0 | ETSI and FCC/IC certified; widely used (same family as the Raspberry Pi's Wi-Fi chip). |
+| **Murata Type 2GF (Infineon CYW43022)** — current lead | 2.4/5 GHz, Wi-Fi 5, Bluetooth 5.4 | **SDIO and SPI** | Both host interfaces, which gives the STM32 pin flexibility. |
+
+- **Not researched:** Infineon CYW55513 (no results found), other Murata modules.
+- **Consequences of a host-driven part:** the STM32 host runs the network stack (and probably TLS) using the vendor's host driver, which costs host RAM and CPU (keep the external RAM option). Updates of the Wi-Fi firmware file join the S7 update path.
+- **Open (verify):** exact certification regions; STM32 driver support; **whether the firmware file can be redistributed under MACH5's source-available license** (a question for counsel alongside ADR 0001); stock and alternates; antenna design.
