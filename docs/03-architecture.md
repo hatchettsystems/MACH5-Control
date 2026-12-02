@@ -138,4 +138,6 @@ Not selected: a code printed on the machine, and a physical button press.
 
 - The machine **validates a config on upload** and rejects a bad one with a detailed explanation (the Error-style detail from Phase 2). A **valid config applies when the machine is idle** (not printing), and it may restart parts of itself if needed (Jonathan's choice).
 - Config backups (last N saved, default 5) are kept by the desktop tool (Phase 2, Area 8). Rollback restores a previous version through the same validate-then-apply path.
-- Open: what "idle" means for a queued job; how the new config reaches module-side limits (Layer 4); where calibration results (mesh, offsets, tuning from `SAVE_CONFIG`) live relative to the user's config; what happens if a config is valid but the machine can't reach its modules.
+- Open: what "idle" means for a queued job; how the new config reaches module-side limits (Layer 4); what happens if a config is valid but the machine can't reach its modules.
+- **Calibration results live inside the config file** (bed mesh, offsets, heater models, tuning), as Klipper does (Jonathan's choice). Machine-written and hand-written settings share one file.
+- **Conflict risk:** the desktop tool downloads the config, the user edits it, and the machine may write new calibration results in the meantime. Saving the stale copy back could overwrite them. A rule is needed (open).
