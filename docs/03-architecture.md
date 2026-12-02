@@ -188,3 +188,9 @@ At launch the fleet view offers (Jonathan's choices):
 - **Budget (confirmed by Jonathan):** normal print traffic ≤ **50%** of bus capacity, with short bursts (probe or accelerometer capture) up to ~**80%**.
 - **Message priority, highest first:** e-stop; stop and pause; clock sync; heater and fault messages; trajectory segments; probe and accelerometer streams; bulk transfers (e.g. updates).
 - Open: the bus bit rates and topology (C6 gives CAN FD; rates are for Phase 4); verify the percentages against real segment sizes; how a burst during a print is limited so it can't starve trajectory segments.
+
+#### Macros
+
+- **The tool edits macros and saves them to the machine, which runs them on the host** (Jonathan's choice). Macros work with the tool closed and when called from G-code mid-print.
+- A saved macro is stored on the machine (location open: part of the config file, or alongside it) and uses the same validate-then-apply rule as config: validated on upload, applied when idle.
+- Open: whether the visual form and the text form are both stored or one is generated from the other; how a macro running on the host interacts with the rolling re-plan (a macro that waits for a condition); fleet-wide macros run from the tool (like preheat all) are just API calls, not saved macros.
