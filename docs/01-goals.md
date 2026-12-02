@@ -23,11 +23,11 @@ Not primary audiences: industrial/professional users (traceability, audit), and 
 
 ## User interfaces
 
-MACH5 has two separate user-facing surfaces:
+MACH5 has two user-facing surfaces now (U1, U2) and a third later (U3):
 
 - **U1. On-machine HMI.** Everything needed to operate the machine lives on the machine's own display: at minimum everything KlipperScreen can do (print selection, temperature control, etc.). It works with no network and no desktop tool.
-- **U3. Mobile app (Android and iOS), later.** A future companion app for the same remote role as U2. Not part of the first release; nothing should prevent it.
 - **U2. Desktop management tool.** Run on a desktop machine, with proper authenticated access. The machine serves its configuration as a file for this tool to edit, and the tool is the fleet management interface (P3). It receives live telemetry over the network.
+- **U3. Mobile app (Android and iOS), later.** A future companion app for the same remote role as U2. Not part of the first release; nothing should prevent it.
 
 The machine serves **no browser page**: the desktop tool and, later, the mobile app are the only remote interfaces. The machine does not host a web UI. Serving is kept to the minimum, to save the main controller's resources.
 
