@@ -133,3 +133,9 @@ Not selected: a code printed on the machine, and a physical button press.
 - **Coarse state** (online, printing, faulted, progress) is relayed by each printer on its own (C5).
 - **Live high-rate telemetry** is sent only to a client that **subscribes**, and **continues until the client cancels** (Jonathan's choice). A client that crashes or loses the network can leave a stream running, which uses bandwidth (C5) until something stops it.
 - Open: whether the machine should end a stream when the client's connection drops (even without a keep-alive scheme); stream rates and what counts as "live" data; a cap on simultaneous subscribers per machine.
+
+### Applying configuration
+
+- The machine **validates a config on upload** and rejects a bad one with a detailed explanation (the Error-style detail from Phase 2). A **valid config applies when the machine is idle** (not printing), and it may restart parts of itself if needed (Jonathan's choice).
+- Config backups (last N saved, default 5) are kept by the desktop tool (Phase 2, Area 8). Rollback restores a previous version through the same validate-then-apply path.
+- Open: what "idle" means for a queued job; how the new config reaches module-side limits (Layer 4); where calibration results (mesh, offsets, tuning from `SAVE_CONFIG`) live relative to the user's config; what happens if a config is valid but the machine can't reach its modules.
