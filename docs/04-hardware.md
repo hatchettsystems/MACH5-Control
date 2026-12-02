@@ -302,3 +302,31 @@ Jonathan: "take an off the shelf SBC and smash it into the board through its IO.
 - **To verify:** stock, prices, longevity commitments, mainline Linux status, Wi-Fi certification scope, vibration rating of the connectors, and how the module talks to the bridge (link type is open).
 
 **Status:** working plan is the compute-module route unless Jonathan objects; C1 wording not yet changed.
+
+### Jonathan: RAM prices are high; considering the Orange Pi Zero 2W (1 GB)
+
+**Board facts (web results):** Allwinner H618 (quad Cortex-A53, up to 1.5 GHz), 1/1.5/2/4 GB LPDDR4, dual-band Wi-Fi 5 plus Bluetooth 5.0 with an external antenna, microSD slot, 16 MB SPI flash, 40-pin Raspberry Pi header plus a 24-pin function connector. **No eMMC found; mainline Linux support not confirmed.**
+
+**Can the host run lean enough?** Yes, probably in 512 MB and comfortably in 1 GB. Claude's estimates (not measurements):
+
+| Piece | Rough RAM |
+|---|---|
+| Minimal Linux (Buildroot or Yocto, no desktop) | 40–70 MB |
+| Host software (planner, look-ahead queue, job streaming) | 20–40 MB |
+| API, TLS, Wi-Fi, discovery | 10–30 MB |
+| On-machine HMI | 40–100 MB |
+| Plugins | a few MB each |
+| **Total** | **~150–350 MB** |
+
+CPU is not a concern: four A53 cores at 1.5 GHz exceed the entry-level core sized earlier (pre-processing 100 MB well under 30 s, estimated).
+
+**Proposed design rule:** the host software must fit in **512 MB**, with 1 GB as headroom.
+
+**Risks with this board:**
+1. System storage is a microSD card: power loss is common, so the root image must be **read-only**, with writes only to a small separate partition using atomic saves, on a high-endurance card.
+2. Vendor kernels are often old; check mainline support for USB host, the Wi-Fi chip, the display and the serial link to the bridge.
+3. Retail hobby board: stock and silent revisions are a risk for manufacturers shipping under the commercial license; **conflicts with C1 as written** (C1 unchanged).
+4. Mechanical mounting for vibration; consider the HMI as its own module so the SBC's display pins don't matter.
+5. Certification: product-level EMC testing at least; the radio's certification scope is unknown.
+
+**Suggestion:** prototype on the Zero 2W now (cheap, fast); treat the production choice separately. Compute-module versions from the same vendors (Orange Pi CM, Radxa CM lines; not researched) may fit better at similar cost.
