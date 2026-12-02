@@ -358,3 +358,16 @@ CPU is not a concern: four A53 cores at 1.5 GHz exceed the entry-level core size
 **Tradeoff:** more MCUs means more firmware images to update (S7), more links to design and more integration work. A Linux board has fewer chips but more software to keep reliable. The all-MCU design fits the stated priorities (reliability first) if both changes above are accepted.
 
 **Status:** both the Linux-compute-module route and the all-MCU route remain open until Jonathan decides.
+
+### Jonathan: ESP32-C5HR8-V1.2 has lots of stock on LCSC at about $3
+
+**Part decode and facts (web results; stock and price not verified by Claude):**
+- **ESP32-C5HR8:** H = -40 to 105 °C grade; R8 = 8 MB PSRAM in package; **no embedded flash** (external flash chip needed); 6×6 mm QFN48; 29 GPIO; 384 KB SRAM; DigiKey lists it active. A v1.2 chip datasheet was not found (module datasheets are v1.0/v1.1/v0.5): confirm the current revision.
+- Single RISC-V core, up to 240 MHz; **dual-band Wi-Fi 6** (2.4 and 5 GHz); **two CAN FD controllers** (ISO 11898-1:2015; whether they correspond to the driver's TWAI naming is not confirmed); SDIO slave; SPI; **USB Serial/JTAG only** (no confirmed USB host).
+
+**Caution:** the bare chip means designing the RF layout and antenna and getting the finished machine through **FCC and CE radio certification**, which likely costs far more than the chip saves. The **WROOM-1 or MINI-1 modules are the pre-certified route**; use a module for anything sold, and treat chip-down as a later optimisation with Espressif's reference layout.
+
+**Roles:**
+- **Network/Wi-Fi coprocessor** (dual-band, SPI or SDIO to the STM32 host); the 8 MB PSRAM gives room for TLS and discovery.
+- **Cheap CAN FD module MCU** for peripheral modules (toolhead I/O, etc.) if its CAN FD and timestamps check out. **Hardware timestamp support is unverified, so not for motion timing yet.**
+- **Not the host** (single core, no confirmed USB host).
