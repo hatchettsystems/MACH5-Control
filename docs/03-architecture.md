@@ -86,7 +86,7 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 ### Probes and accelerometers
 
 - **Timestamped streams over the module network.** Probe and accelerometer modules send readings stamped with the shared clock (≤ 10 µs agreement). The host matches readings to motion by time. No dedicated trigger line (Jonathan's choice; consistent with the parked "talks to host over bus" idea).
-- Consequence: a probe touch is found by the host from the stream, so the stop on contact depends on host reaction time plus the stop trajectory (pause/stop path, ≤ 20 ms). The probing speed must be chosen with that in mind.
+- Consequence: a probe touch is found by the host from the stream, so the stop on contact depends on host reaction time plus the stop trajectory (pause/stop path, ≤ 50 ms). The probing speed must be chosen with that in mind.
 - Open: how a module itself can trigger an immediate stop on probe contact without waiting for the host (a module-side rule, if needed for probing accuracy); stream rates and bandwidth.
 
 ## Layer 3 — Host
