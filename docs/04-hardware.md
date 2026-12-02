@@ -106,3 +106,48 @@ The same connector lets a Linux-capable module replace it later if the benchmark
 The ~35 s estimate comes from the Phase 3 choice to **plan the whole job before the print starts**. Planning at the pace of the print needs only a few percent of the host, because a 100 MB print takes hours. Bambu's host-side split isn't confirmed by the sources found; our host also owns all planning (Phase 3), so it does the motion controller's planning job as well.
 
 **Option (not applied):** start printing once the first few seconds are planned and keep planning ahead in the background with a read-ahead buffer. This keeps the drive-starvation protection, removes the start delay, and needs no tool offload. It would change the Phase 3 line "pre-process the whole job before starting", which Jonathan has signed off, so it needs his approval. A tool-side pre-plan remains a later optimisation for fleets.
+
+## Motion data: options compared (Jonathan asked to see all of them against the setpoint stream)
+
+**All numbers are Claude's rough estimates, not measurements.** Assumptions: 8 active axes, 500 mm/s, 80 steps/mm (so 40,000 steps/s per axis, 160,000 steps/s for four busy axes), CAN FD **data phase assumed 5 Mbit/s** and arbitration phase 1 Mbit/s (neither chosen yet), frames of up to 64 bytes.
+
+**Correction:** the earlier chat estimate that step compression needs "several times" the traffic of segments was too high. Recomputed, they are similar in payload. Small frames waste more bus time per byte, which is what makes steps costlier.
+
+| | **A. P4 makes compressed steps** | **B. Bridge chip makes compressed steps** | **C. Modules make the S-curve and steps** | **D. Setpoint stream (EtherCAT-style)** |
+|---|---|---|---|---|
+| What travels on the bus | Klipper-style step commands | Same | Move descriptors | Timestamped batches of position + velocity per axis (~1 kHz), a few tens of ms ahead |
+| Who computes the motion | P4 | Bridge chip | Each module, from descriptors | Bridge (or P4): one evaluation per axis per cycle |
+| Compute load on that chip | 160,000 steps/s at ~1–5 µs each = **16–80% of a P4 core** | Same work on an H7-class core at ~0.5–2 µs per step = ~8–32% | Spread across modules | ~8,000 evaluations/s at ~3–5 µs = **a few percent of one core** |
+| Bus time (at 5 Mbit/s data) | ~20–40% (about 500–1,000 small messages/s per axis) | Same | Lowest | ~15–20% (payload about 64 kB/s, about 1,000 frames/s). About 30% if the data phase is only 2 Mbit/s |
+| Module complexity | Replay only | Replay only | **High**: S-curve math on every chip | Low-medium: interpolate between setpoints |
+| Legacy step-only boards (e.g. Octopus 1.1) | Fine | Fine | Harder (bit-exact math on weak chips) | Fine: convert setpoints to steps locally, a simple local job |
+| FOC modules | Poor fit (steps instead of setpoints) | Poor fit | OK | **Best fit**: position plus velocity feedforward, as in industrial drives |
+| Risk of modules disagreeing | None (one generator) | None | **Highest** (duplicate math) | **Low** (one generator, modules only interpolate) |
+| Pause and stop | Host regenerates steps | Bridge regenerates | Local on modules | Bridge replaces queued setpoints with a decelerating set. Modules also need a small local stop for link loss. |
+| Consistent with signed-off Phase 3 | Yes | Yes | **No** (reopens ADR 0002) | **Yes** (the host board plans everything, sends compact timed data) |
+| Extra chip | No | Yes | No | Yes, for CAN FD in any case (P4 TWAI is CAN 2.0) |
+
+Where **D** differs from Phase 3's wording: the "compact trajectory segments" become timestamped setpoint batches. The planning split is the same.
+
+## Can we actually do this?
+
+**Yes in principle.** The setpoint-stream approach is how industrial multi-axis drive systems work, and its compute and bus loads are small. These are the real risks, in priority order:
+
+1. **Clock sync of ≤ 10 µs needs hardware timestamps.** Sources report sub-microsecond to ~120 ns accuracy on CAN FD with hardware timestamping, against roughly 100–400 µs for software-only. So every module's CAN FD controller and the master need a hardware timestamp, which becomes a chip requirement. ST documents a per-message hardware Rx timestamp on the H7 FDCAN. Verify the same for the module chips (e.g. the G4).
+2. **Bus capacity.** About 15–20% at an assumed 5 Mbit/s data phase, but the actual bit rate depends on cable length, topology and node count. Prove it on the bench.
+3. **Multiple CAN FD lines on an H7.** The H7 family has several FDCAN modules that share one 10 KB message RAM, which must be partitioned by hand, and a related part has an erratum about reading that RAM with two modules. **Check the exact H7 part's datasheet for how many modules it has**, because the search couldn't confirm it for the H723. Several lines would work with the bridge as the one time master, but confirm all lines use the same timestamp time base.
+4. **Interpolation error.** Modules interpolate between 1 kHz setpoints. With position plus velocity this should be tiny, but quantify it against the 500 mm/s S-curve and the step resolution.
+5. **Physical layer reliability.** Termination, cabling, connectors and bus-off recovery need careful design; a bus fault must reach the safe states already specified.
+6. **Pre-processing (parsing and look-ahead) is unchanged**, so the background-planning option remains useful.
+
+## Recommendation
+
+**Adopt D** (setpoint-stream) with the **bridge chip on the AP module** carrying the CAN FD controllers. Keep **B** (compressed steps) in reserve for step-only boards if local conversion turns out to be hard. D needs far less computing than step generation, so the bridge doesn't need to be large. An H7-class part gives headroom and several CAN FD lines, but a smaller part may suffice. Decide after the benchmark.
+
+### Verify before committing
+
+- CAN FD data and arbitration bit rates achievable on the real cable and topology.
+- Hardware timestamp support and timestamp time-base sharing on each candidate chip (bridge and module).
+- How many FDCAN modules the chosen H7-class part really has.
+- Interpolation error at full speed.
+- Whether the P4 can run geometry, look-ahead, UI and plugins alongside the setpoint feed.
