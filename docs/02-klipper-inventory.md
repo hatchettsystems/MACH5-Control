@@ -8,6 +8,7 @@ Each Klipper feature or module is classified:
 - **Redesign** — keep the capability, change how it works.
 - **Drop** — not in MACH5.
 - **Defer** — wanted, but not for the first release.
+- **New** — not in Klipper, but required by MACH5 goals.
 
 Every row traces to a goal in `docs/01-goals.md` (P1–P4, S1–S10, C1–C5, G1–G3, U1–U3). No chip, bus or board names here.
 
@@ -109,3 +110,16 @@ Every row traces to a goal in `docs/01-goals.md` (P1–P4, S1–S10, C1–C5, G1
 | Generic I/O (output pins, relays, servos, buttons, switches) | **Port** | Needed for user-built add-ons and macros. | G3, third-party printers |
 | Software power control | **Port** | Switch printer power from the machine. | Audience |
 | Power-loss recovery (resume after an outage) | **Port** | A power cut mustn't lose a print. Behavior details are decided in Phase 3. | S1 |
+
+## Area 6 — Hardware support and expansion
+
+Jonathan's stated preference: **CAN FD between all modules**. Per the phase rules, bus names wait for Phase 4. It stays a parked hypothesis there, and the rows below state the functional requirements it must satisfy.
+
+| Klipper feature | Class | Reason | Goal |
+|---|---|---|---|
+| Multi-MCU (one host drives several boards) | **Redesign** | Becomes a **robust shared module network** connecting all modules, including motion boards, toolheads, probe, extra axes and I/O. | P1, S1, S9 |
+| Finding and adding new boards (Klipper needs the service stopped and command-line tools) | **Redesign** | **Automatic identification and adoption of new modules.** No stopping the machine's service, no command line. Unacceptable otherwise. | S3, S6, P1 |
+| Clock synchronization between boards | **Redesign** | A **module protocol that synchronizes clocks** for time-sensitive modules, e.g. motion boards. | P2, S2 |
+| Stepper driver configuration and diagnostics | **Port** | Set and read driver current, microsteps, stall and error status. | S1, Audience |
+| Closed-loop and FOC motor control | **New** | Servo-style motors with feedback, alongside open-loop steppers. Which is the default is for Phase 3. | P2, S2 |
+| Support for many third-party boards | *Pending* | You selected it. Needs a clarification (below). | S9 |
