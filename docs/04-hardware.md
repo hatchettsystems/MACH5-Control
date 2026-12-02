@@ -1,8 +1,8 @@
 # 04 — Hardware Spec
 
-Status: **READY FOR REVIEW** (Phase 3 signed off; see the consolidated spec below, and the open items at the end). Chips, buses and boards are named here, chosen to satisfy `docs/03-architecture.md`.
+Status: **SIGNED OFF** (Jonathan). Phase 3 signed off earlier; verification items listed at the end carry into prototyping and Phase 5.
 
-Fixed by earlier phases: **CAN FD between all modules (C6)**, **no external SBC (C1)**, **USB drive storage (Phase 2)**, optional camera add-on, shared hardware stop line with fail-safe, companion module for existing boards.
+Fixed by earlier phases: **CAN FD between all modules (C6)**, **no user-managed computer (C1, reworded in Phase 4)**, optional camera add-on, shared hardware stop line with fail-safe, companion module for existing boards. Storage is the Pi SD card with optional USB (Phase 4 change to the Phase 2 USB-drive decision).
 
 ## Current spec (consolidated; supersedes anything below that disagrees)
 
