@@ -164,3 +164,13 @@ Not selected: a code printed on the machine, and a physical button press.
 - Budget: 50 printers updated in ≤ 30 minutes (S7). Updates run in parallel across the fleet, so the tool-to-machine transfer and each machine's staging time set the limit.
 - Open: what is updated "targeted" versus whole (the parked idea of flashing only the parts that changed); whether an update can start while a print is running (assumed no); update order for modules within one machine.
 - **Fleet rollout is staged, and stops on failure** (Jonathan's choice). A small group goes first (group size is open, e.g. 2 machines). After they pass, the rest update in parallel. Any failure stops the rollout and reports. This protects against a package that is bad in a new way, and it must still fit S7's 30 minutes for 50 printers (the staged first group counts against that budget).
+
+#### Fleet view
+
+At launch the fleet view offers (Jonathan's choices):
+
+- **Grid of printer cards:** name, state, progress, temperatures, and a camera thumbnail if available. Selecting a card starts observing that printer in detail (C5 live telemetry).
+- **Fleet-wide actions:** select several printers and pause, cancel, preheat, send a job, or update firmware.
+- **Alerts and attention list:** printers needing attention (faulted, runout, finished), sorted by urgency.
+- **Job distribution:** send a job to the next free printer or a chosen group (the Phase 2 job queue).
+- Open: camera thumbnails need a low-rate image even when a printer isn't observed, which C5 and the camera-add-on rule (shown only while observed) don't cover; how the card refresh relates to coarse state relay; the load of 50 cards at once (S5).
