@@ -101,5 +101,5 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 ### Feeding G-code to the planner
 
 - **The host pre-processes the whole job before the print starts** (Jonathan's choice). The file is converted into planned moves up front, so a slow or failing drive can't starve the planner during the print. Cost: a start delay for large files, and space for the result.
-- **Tension to resolve:** a fully pre-planned job conflicts with things that change at run time: speed and flow overrides (`M220`/`M221`), exclude object, pause and park, macros that read machine state or wait for conditions, and plugins. These need a rule for re-planning the not-yet-executed part of the job (open).
-- Open: where the pre-processed result is stored; how big a start delay is acceptable (a target, e.g. for a typical file); progress and estimate display while processing.
+- **Run-time changes use a rolling re-plan** (Jonathan's choice). The host keeps a planned window ahead of the machine (a few seconds). Speed and flow overrides (`M220`/`M221`), exclude object, macros that read machine state, and plugins cause a **re-plan from the end of what's already queued**, using the pre-processed path as the source. A change takes effect after the ~200 ms queue. Pause is still instant, through the stop trajectory.
+- Open: the size of the rolling window; where the pre-processed result is stored; how big a start delay is acceptable (a target, e.g. for a typical file); progress and estimate display while processing.
