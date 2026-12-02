@@ -371,3 +371,34 @@ CPU is not a concern: four A53 cores at 1.5 GHz exceed the entry-level core size
 - **Network/Wi-Fi coprocessor** (dual-band, SPI or SDIO to the STM32 host); the 8 MB PSRAM gives room for TLS and discovery.
 - **Cheap CAN FD module MCU** for peripheral modules (toolhead I/O, etc.) if its CAN FD and timestamps check out. **Hardware timestamp support is unverified, so not for motion timing yet.**
 - **Not the host** (single core, no confirmed USB host).
+
+### Jonathan: decision — Orange Pi Zero 2W 1GB, flip-mounted on the AP board
+
+**Decision (Jonathan, to move past the host debate):**
+- Host = **Orange Pi Zero 2W 1GB**, mounted upside-down on the AP (mainboard) via its **pin headers and mounting screws**.
+- **SD card** holds the system image, config and print storage. **External USB drive optional.**
+- **HDMI and USB** serve a simple HMI (display, plus keyboard or touch over USB).
+- This settles the host route: Linux, native plugins and whole-job pre-processing (Phase 3) stay as signed off. The all-MCU route and its two Phase 3 changes are **dropped**.
+- **C1 reworded** in `docs/01-goals.md`: the board is integrated and managed by MACH5, not user-managed. This amends a signed-off constraint on Jonathan's instruction; confirm the wording.
+
+**Resulting layout:**
+
+| Part | Role |
+|---|---|
+| Orange Pi Zero 2W | Host: planning, services, plugins, HMI, Wi-Fi (onboard dual-band) |
+| AP board STM32H723 | Motion bridge, CAN FD time master, stop line |
+| Modules | Execute; heaters and FOC on their own boards |
+
+The separate Wi-Fi chip (ESP32-C5 / Murata) is **no longer needed**: the Zero 2W has onboard dual-band Wi-Fi. The C5 remains a candidate for cheap peripheral modules only.
+
+**Items to settle (Claude's flags; facts from memory or web and unverified):**
+1. **Host-to-bridge link.** Probably SPI or UART on the 40-pin header; rate, framing and who initiates are open. Jitter and host crashes must not disturb the bridge (the bridge owns the queue, stop and time).
+2. **Flip-mount geometry.** Pin 1 and header mirroring: the AP board footprint must be the mirror of the Pi's. Connector clearance (mini HDMI, USB-C, SD slot) must stay reachable. Use the official pin-out and mechanical drawing, not memory.
+3. **Power.** Whether the Zero 2W is fed 5 V through the header and the current budget; brownout behaviour (S1); a clean shutdown signal.
+4. **SD card as print storage vs S1.** SD cards wear out and corrupt on power loss. Mitigations to design: read-only root filesystem, separate data partition, journaled filesystem, industrial/high-endurance card, and a documented replacement procedure. This replaces the Phase 2 "USB drive storage" decision for the default case; USB stays optional. Jonathan to confirm.
+5. **Boot and recovery.** Image build, A/B or recovery partition for failed updates (S7), and what happens when the card is missing or full.
+6. **Resource budget.** 1 GB RAM shared by OS, host software and plugins. The 512 MB design rule from earlier stays as the target; measure it on a prototype first.
+7. **Supply and lifecycle.** A retail SBC can change revision or go out of stock; plan a second source (another Zero-class board or a CM) with the same footprint where possible, and decide whether a manufacturer licensee builds with it or substitutes a module.
+8. **Longevity under heat.** Enclosure temperature near heaters.
+
+**Next:** record these as the Phase 4 open list, then continue with the remaining hardware (bridge detail, module hardware, connectors, power and safety).

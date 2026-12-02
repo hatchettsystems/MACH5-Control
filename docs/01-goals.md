@@ -60,6 +60,7 @@ Open: "No SBC" (P1) is covered as constraint C1. See Open questions.
 ## Hard constraints
 
 - **C1. No SBC / no external Linux computer.** The machine runs fully without a Pi-class computer attached.
+  - **Revision (Phase 4, Jonathan's decision):** the host is an **Orange Pi Zero 2W 1GB mounted directly on the mainboard** (flip-mounted on its pin headers and screws). It is part of the machine's assembly and managed by MACH5: the user never installs, updates or configures a separate Linux system. C1 now forbids a user-managed or externally attached computer, not an integrated compute module. P1's "appliance feel" is tested by that standard.
 - **C2. Offline / local network only.** Core printing and management never require a cloud service or internet connection.
 - **C3. Source-available, open forks, no manufacturer redistribution.** Intent (license text to be settled in an ADR with legal review):
   - Anyone may use, modify and run it, including to make money (print farms, small businesses, hobbyists selling prints).
