@@ -22,3 +22,13 @@ Every row traces to a goal in `docs/01-goals.md` (P1–P4, S1–S10, C1–C5, G1
 | Polar, winch/cable winch, rotary delta, deltesian | **Redesign** | You asked for these. They must be expressible through the axis description. Whether each gets a dedicated preset is open. | Third-party printers (S9) |
 | Dual carriage / IDEX | **Port** | Must be expressible and shipped as a preset. | Audience |
 | Auxiliary axes (Klipper's `manual_stepper`/`extra_stepper`) | **Redesign** | First-class in the axis description: toolchanger lift bar, moving vent, MMU shuttle, etc. Each auxiliary axis is declared per axis as either **command/macro-driven** or **coordinated with the toolpath**. | Third-party printers, G3 |
+
+### Motion profile and limits
+
+| Klipper feature | Class | Reason | Goal |
+|---|---|---|---|
+| Trapezoidal velocity profile (constant acceleration) | **Redesign** | Replaced by a **true third-order S-curve with a jerk limit**: acceleration ramps smoothly instead of stepping. Directed by Jonathan. | P2, S2 |
+| Corner handling by junction deviation (`square_corner_velocity`) and `minimum_cruise_ratio` | **Drop** | Superseded by the jerk limit. They are Klipper-specific knobs with no role in the new profile. The import tool (G1) maps what it can. | P2, S2, G1 |
+| Look-ahead across queued moves | **Port** (capability) | Still needed so moves blend without stopping at every corner. How it works is for Phase 3. | P2, S2 |
+| `max_velocity`, `max_accel`, separate Z limits | **Port** | Remain user-facing limits. A jerk limit is added. | P2, S2 |
+| Changing limits during a print (`M204` accel, `SET_VELOCITY_LIMIT`) | **Port** (`M204`/`M205`-style standard G-code), **Drop** (`SET_VELOCITY_LIMIT`) | Slicers emit standard commands, and Klipper-specific commands are outside C4. | C4 |
