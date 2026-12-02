@@ -26,9 +26,10 @@ Not primary audiences: industrial/professional users (traceability, audit), and 
 MACH5 has two separate user-facing surfaces:
 
 - **U1. On-machine HMI.** Everything needed to operate the machine lives on the machine's own display: at minimum everything KlipperScreen can do (print selection, temperature control, etc.). It works with no network and no desktop tool.
+- **U3. Mobile app (Android and iOS), later.** A future companion app for the same remote role as U2. Not part of the first release; nothing should prevent it.
 - **U2. Desktop management tool.** Run on a desktop machine, with proper authenticated access. The machine serves its configuration as a file for this tool to edit, and the tool is the fleet management interface (P3). It receives live telemetry over the network.
 
-The machine does **not** host a rich web UI. Serving is kept to the minimum, to save the main controller's resources.
+The machine serves **no browser page**: the desktop tool and, later, the mobile app are the only remote interfaces. The machine does not host a web UI. Serving is kept to the minimum, to save the main controller's resources.
 
 ## Priorities
 
@@ -71,6 +72,7 @@ Open: "No SBC" (P1) is covered as constraint C1. See Open questions.
 ## Non-goals
 
 - Non-FDM machines (CNC, laser, resin, etc.).
+- A browser-accessible UI served by the machine.
 - Slicing or CAM. MACH5 consumes G-code and never generates it.
 - A Hatchett-hosted cloud or remote-access service. Remote access is always user-supplied and user-managed.
 - Runtime compatibility with Klipper `printer.cfg` files or Klippy extras (Python plugins). MACH5 has its own configuration model. A **one-time import tool** converting `printer.cfg` to MACH5 config is a goal (G1); runtime compatibility is not.
@@ -92,4 +94,4 @@ Open: "No SBC" (P1) is covered as constraint C1. See Open questions.
 7. **Macro text form (G3):** the optional text form of a macro: Klipper-compatible Jinja templating, or its own syntax? The import tool (G1) would translate Klipper macros into the visual/text form.
 8. **Telemetry vs fleet overview:** C5 says telemetry flows only while observed. Does the fleet view of 50 printers need a low-rate always-on summary (online/printing/faulted), or is anything not being observed shown as unknown?
 9. **Where is the macro (G3) node editor?** Presumably the desktop tool (U2). Confirm.
-10. **Web page vs desktop tool:** your note mentions a "served web page" but also a desktop tool. Is there any browser-accessible page at all, or only the desktop tool (U2)?
+10. ~~Web page vs desktop tool~~ Resolved: no browser page; desktop tool now, mobile app (iOS/Android) later (U3).
