@@ -110,4 +110,14 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 
 - **A single shared secret per machine** (Jonathan's choice). Anyone holding it can do everything: run prints, edit config, update firmware, install plugins. There are **no roles and no view-only access**.
 - Consequences: sharing a machine means sharing full control. Fleet use (S5–S7) means the desktop tool stores one secret per machine. Rotating a secret means re-entering it everywhere it is stored.
-- Open: how the secret is set at first setup without manual config (S3); whether it is needed on a local network only; what the API serves without it (e.g. nothing, or discovery for S6 adoption); transport protection of the secret.
+### First setup and adoption
+
+Not every machine has a screen, so adoption can't depend on confirming at the machine. Supported methods (Jonathan's choices):
+
+- **Key file on the USB drive.** The desktop tool writes a key file to a drive, which is plugged into the machine. Works air-gapped. The key file also acts as an **override on the machine** if the secret is wrong or lost, so **physical access to the machine is enough to take it over or recover it**.
+- **First-claim window after power-on.** For a few minutes after first power-on, an unclaimed machine accepts the first client that claims it. Easy, but whoever reaches the machine first on the network wins, so this suits private networks. (Window length is open.)
+- **On-screen confirmation** where the machine has a screen (U1).
+
+Not selected: a code printed on the machine, and a physical button press.
+
+- Open: the length of the first-claim window; what the API serves without a secret (e.g. discovery for adoption, S6); transport protection of the secret; how a secret is rotated or reset.
