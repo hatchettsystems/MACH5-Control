@@ -44,7 +44,7 @@ Ranked. When goals conflict, the higher one wins.
 
 | ID | Priority | Criterion | How measured |
 |----|----------|-----------|--------------|
-| S1 | Reliability | ≥ 99% of physically sound prints complete with no MACH5-attributable failure (crash, disconnect, bad update, lost state). | Soak testing on a test fleet; failures triaged and attributed. |
+| S1 | Reliability | ≥ 99% of physically sound prints complete with no MACH5-attributable failure (crash, disconnect, bad update, lost state). | Soak testing on a test fleet; failures triaged and attributed. Measured with **no third-party plugins** installed. |
 | S2 | Performance | On a Hatchett reference machine, print quality (ringing, dimensional accuracy) is equal to or better than Klipper at equal or higher acceleration. | A/B benchmark prints against a Klipper baseline on the same machine. |
 | S3 | Ease of setup | Hatchett machines require zero manual configuration. | Unbox-to-first-print with no file edits or terminal. |
 | S4 | Cost | No numeric target. Cost is a tiebreaker only. | — |
