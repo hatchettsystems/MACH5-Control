@@ -1,8 +1,58 @@
 # 04 — Hardware Spec
 
-Status: **IN PROGRESS** (Phase 3 signed off). Chips, buses and boards are named here, chosen to satisfy `docs/03-architecture.md`.
+Status: **READY FOR REVIEW** (Phase 3 signed off; see the consolidated spec below, and the open items at the end). Chips, buses and boards are named here, chosen to satisfy `docs/03-architecture.md`.
 
 Fixed by earlier phases: **CAN FD between all modules (C6)**, **no external SBC (C1)**, **USB drive storage (Phase 2)**, optional camera add-on, shared hardware stop line with fail-safe, companion module for existing boards.
+
+## Current spec (consolidated; supersedes anything below that disagrees)
+
+The sections below are the working history. This block is the state of the decisions as of now. Items marked **(unverified)** need the prototype or a datasheet check.
+
+**Block diagram**
+
+```
+ [Orange Pi Zero 2W 1GB]  host: planner, API, plugins, HMI, Wi-Fi (dual-band), SD card
+        | SPI + IRQ + heartbeat (flip-mounted on the AP board's pin headers)
+ [AP board: STM32H723]    motion bridge, CAN FD time master, stop-line owner, 2-3 CAN FD buses
+        | CAN FD (1 Mbit/s / 5 Mbit/s), broadcast setpoints, hardware-timestamped sync
+ [Modules]  APEX FOC (axes) | heater/temperature | toolhead | probe | accelerometer | companion (legacy boards)
+        + shared fail-safe stop line (hardware, wired-AND, active-low) + e-stop button
+```
+
+| Area | Decision | Source |
+|---|---|---|
+| Host | Orange Pi Zero 2W 1GB, flip-mounted on the AP board | Jonathan |
+| Host storage | SD card: system image, config, print storage; external USB optional | Jonathan |
+| HMI | HDMI display and USB input on the Pi | Jonathan |
+| Network | Pi's onboard dual-band Wi-Fi; no separate Wi-Fi chip | Consequence of host choice |
+| Bridge | STM32H723 on the AP board, SPI to the Pi | Jonathan / Claude |
+| Motion data | Option D (broadcast timestamped setpoint batches), option B (compressed steps) for step/dir modules | Jonathan |
+| Bus | CAN FD, 1 / 5 Mbit/s, two buses for a machine with more than ~6 motors | Claude estimate |
+| Axis modules | APEX FOC (Jonathan states it can handle the CAN load; to be confirmed in the prototype) | Jonathan |
+| Stop | Hardware stop line, fail-safe, plus the network stop message | Phase 3 |
+| Legacy boards | Companion firmware port | Phase 2 |
+
+**Not changed by the host decision:** Phase 3 stays as signed off. C1 was reworded in `docs/01-goals.md` to allow an integrated, MACH5-managed compute module.
+
+**Module hardware defaults (Claude; not user-decided; unverified)**
+
+| Module | Minimum hardware requirements |
+|---|---|
+| Axis (APEX FOC) | FDCAN with hardware timestamps; encoder input; current sensing; driver-fault input to the stop line; temperature sensing; local safe-stop (coast/brake choice per axis); bootloader with a staged image slot |
+| Heater/temperature | Heater output with current measurement (needed for model-based control and flow estimation); thermistor/RTD/thermocouple inputs (custom curves supported); independent over-temperature cut-off; stop-line input and output; ~2 s host-loss timeout in firmware |
+| Toolhead | Part fans, hotend fan, filament sensor, optional accelerometer, optional probe; one CAN FD connection |
+| Probe | Timestamped sample stream; module tags each sample with the shared clock |
+| Accelerometer | Streams 3-axis data with timestamps for input shaping (calibration only) |
+| Companion | Runs a port of the module firmware on a legacy board (MKS Monster 8, Octopus-class), accepts compressed steps |
+| AP board | H723, SPI header for the Pi, 2-3 CAN FD transceivers, stop-line driver, power-good/shutdown lines to the Pi, USB for debug/firmware |
+
+**Power and safety defaults**
+
+- Main supply 24 V (design target); each module regulates its own logic power.
+- Pi fed by a dedicated 5 V regulator with a power-good line and a shutdown-request line from the bridge.
+- Power loss loses the print (decided); the Pi runs a read-only root filesystem to survive it.
+- Stop-line state is visible to the bridge and to every module; any fault asserts it.
+- No heater is enabled unless its module holds a recent valid host/bridge heartbeat.
 
 ## Hardware roles (from the architecture)
 
@@ -506,3 +556,17 @@ This fits the Phase 3 budget (≤50% steady, ~80% bursts) on one bus, but with *
 3. Treat **5 Mbit/s as a requirement**, not a hope: 2 Mbit/s fails for 11 motors on one bus. Bus length, stub length and termination must be designed for it (a cable-length limit to be set in the prototype stage).
 4. Message priority order (Phase 3) holds: stop > sync > setpoints > feedback > telemetry > bulk. Bulk transfers (firmware, config) are disallowed while printing.
 5. **Open:** confirm that the module hardware (FOC G4 parts) can receive and decode a 64-byte frame every ms alongside its own control loop; and whether 1 kHz setpoints are even necessary for slow axes (Z could take 500 Hz, which saves ~5% on its bus).
+
+
+## Open items before sign-off (Claude's list)
+
+These are verification and prototype items, not new decisions:
+1. Host↔bridge SPI: rate, framing, latency, and behaviour when the Pi stalls.
+2. FDCAN hardware timestamps and cross-bus time-base sharing on the H723 (≤10 µs target).
+3. Orange Pi Zero 2W: pin-out, flip-mount mirroring, 5 V feed current, shutdown signalling (from the official documentation, not memory).
+4. SD card endurance, partition layout, and the recovery path on failed updates.
+5. Pi RAM headroom with plugins (1 GB, 512 MB target).
+6. APEX FOC: 64-byte broadcast reception at 1 kHz alongside the control loop.
+7. Connector family, cable length and termination at 5 Mbit/s.
+8. Supply and second-source plan for the Pi.
+9. Interpolation error of position+velocity setpoints at 1 kHz (Phase 5 may fix by sending acceleration).
