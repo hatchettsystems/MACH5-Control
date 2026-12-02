@@ -67,3 +67,11 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 
 - Bus bandwidth budget with the stop trajectory included (see Pause).
 - Segment format and the interface (interfaces section).
+
+## Layer 5 — Drivers and sensors
+
+### Heaters
+
+- **The heater control loop and thermal runaway protection run on the module that owns the heater.** The module runs the control (PID on legacy hardware; model-based on new hardware, per the Area 2 inventory) and the protection locally. The host sends **targets** and reads **temperatures**.
+- A host or network failure can't leave a heater running unchecked: on **confirmed link loss** the module turns the heater off by itself (the 50 ms rule from Layer 4 applies; heater-specific timing is open).
+- Open: heater-specific link-loss timing (a heater can tolerate a longer outage than a moving axis); the control loop rate; how model-based identification (Area 2) is started and where its result is stored; sensor fault handling (open or shorted sensor).
