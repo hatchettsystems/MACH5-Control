@@ -115,9 +115,9 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 Not every machine has a screen, so adoption can't depend on confirming at the machine. Supported methods (Jonathan's choices):
 
 - **Key file on the USB drive.** The desktop tool writes a key file to a drive, which is plugged into the machine. Works air-gapped. The key file also acts as an **override on the machine** if the secret is wrong or lost, so **physical access to the machine is enough to take it over or recover it**.
-- **First-claim window after power-on.** For a few minutes after first power-on, an unclaimed machine accepts the first client that claims it. Easy, but whoever reaches the machine first on the network wins, so this suits private networks. (Window length is open.)
+- **First-claim window after power-on.** For a few minutes after first power-on, an unclaimed machine accepts the first client that claims it. Easy, but whoever reaches the machine first on the network wins, so this suits private networks. **The window stays open until the machine is claimed** (Jonathan's choice), so an unclaimed machine on a shared network can be claimed by anyone indefinitely. Setup guidance should say to claim a new machine straight away.
 - **On-screen confirmation** where the machine has a screen (U1).
 
 Not selected: a code printed on the machine, and a physical button press.
 
-- Open: the length of the first-claim window; what the API serves without a secret (e.g. discovery for adoption, S6); transport protection of the secret; how a secret is rotated or reset.
+- Open: what the API serves without a secret (e.g. discovery for adoption, S6); transport protection of the secret; how a secret is rotated or reset.
