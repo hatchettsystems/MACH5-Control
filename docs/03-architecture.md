@@ -1,6 +1,6 @@
 # 03 — Functional Architecture
 
-Status: **IN PROGRESS** (interview by layer, bottom up; Phases 1 and 2 are signed off)
+Status: **DRAFT — interview finished; remaining open items filled with Claude's recommended defaults (see the last section); awaiting sign-off by Jonathan**
 
 Defined by responsibilities, data flows, timing budgets and interfaces. **No chip, board names or part numbers.** The module network is CAN FD (hard constraint C6), so that bus may be named; its limits are assumptions this phase may use.
 
@@ -76,7 +76,7 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 - A host or network failure can't leave a heater running unchecked: on **confirmed link loss** the module turns the heater off by itself (heater-specific timing: see below).
 - **Heater link-loss timeout: ~2 s** (not the 50 ms motion rule). Heaters are slow, and a 2 s outage is safe given thermal inertia and the module's own over-temperature cutoff. After 2 s without the host, the module turns the heater off. A short glitch therefore doesn't ruin a print (S1).
 - **Sensor fault** (open, shorted or wildly out of range): the module turns that heater **off at once** and raises a **serious fault**, so the whole machine goes to its safe state like thermal runaway. Applies to every heater (Jonathan's choice).
-- Open: the control loop rate; how model-based identification (Area 2) is started and where its result is stored; 
+- Open: the control loop rate; how model-based identification (Area 2) is started and where its result is stored.
 
 ### Motor drivers
 
@@ -110,6 +110,7 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 
 - **A single shared secret per machine** (Jonathan's choice). Anyone holding it can do everything: run prints, edit config, update firmware, install plugins. There are **no roles and no view-only access**.
 - Consequences: sharing a machine means sharing full control. Fleet use (S5–S7) means the desktop tool stores one secret per machine. Rotating a secret means re-entering it everywhere it is stored.
+
 ### First setup and adoption
 
 Not every machine has a screen, so adoption can't depend on confirming at the machine. Supported methods (Jonathan's choices):
@@ -194,3 +195,65 @@ At launch the fleet view offers (Jonathan's choices):
 - **The tool edits macros and saves them to the machine, which runs them on the host** (Jonathan's choice). Macros work with the tool closed and when called from G-code mid-print.
 - A saved macro is stored on the machine (location open: part of the config file, or alongside it) and uses the same validate-then-apply rule as config: validated on upload, applied when idle.
 - Open: whether the visual form and the text form are both stored or one is generated from the other; how a macro running on the host interacts with the rolling re-plan (a macro that waits for a condition); fleet-wide macros run from the tool (like preheat all) are just API calls, not saved macros.
+
+## Recommended defaults for the remaining open items
+
+Jonathan was tired of questions and said to **use Claude's recommendations for the remaining items**. Everything in this section is **a Claude default, not a decision Jonathan made**. Review and overrule any of it at sign-off. Every item here is one of the "Open" lines above.
+
+### Motion and drivers
+
+| Open item | Default | Reason |
+|---|---|---|
+| Segment format (Layer 4 interfaces) | Fixed-size, versioned **per-axis trajectory segments**, each with a start timestamp, duration and sequence number. Modules detect a gap from the sequence number and treat it as a starvation. | Compact and checkable; supports third-party modules (S9). |
+| How a burst can't starve trajectory segments | Priority order above, plus **rate limits on streams and bulk transfers**. Accelerometer capture for input shaping runs **only during calibration, not mid-print**. | Protects S1 and the 50% steady budget. |
+| Probe contact stop | **Host handles it from the stream** (as decided). Probing speed is chosen so the stop distance within the ≤ 50 ms budget stays inside the accuracy needed. If Phase 4 tests show this isn't accurate enough, add a module-side contact stop then. | Keeps modules simple; revisit with real measurements. |
+| Sensorless homing stalls vs the driver-fault rule | Stalls are **expected and excluded only while a homing move is active**. Any stall outside homing is a serious fault. | Needed for sensorless homing (Phase 2). |
+| Closed-loop tracking-error threshold | **Configurable per axis**, with a machine-preset default. Exceeding it is a serious fault, like a driver fault. | Same step-loss safeguard. |
+| Heater control loop rate | At least **10 Hz**. | Slow plants; fast enough for model-based control. |
+| Model-based heater identification | **Started by the user** from the tool or HMI (guided), and the result is **stored in the config** with other calibration results. | Consistent with "calibration lives in the config". |
+
+### Host
+
+| Open item | Default | Reason |
+|---|---|---|
+| Plugin capability checks | Each plugin ships a **manifest of what it touches**. The user sees it at install, and the sanity checks compare it with what the plugin actually requests. Full access remains once approved. | Fits "user's responsibility" with a basic sanity check. |
+| Detecting a stalled or crashed host | A **watchdog** restarts the host. Modules reach safe states on their own in the meantime (link-loss rules). | Reliability (S1). |
+| Rolling re-plan window | About **5 s** of planned motion ahead. | Long enough for smooth planning, short enough that overrides respond soon. |
+| Pre-processed job storage and start delay | Stored **on the USB drive next to the job**. Target start delay **≤ 30 s for a typical 100 MB file**, with progress shown on the HMI and tool. | Keeps the machine light; numbers to be verified in Phase 4 testing. |
+
+### API and configuration
+
+| Open item | Default | Reason |
+|---|---|---|
+| Transport protection of the secret | The connection is **encrypted**. The secret is **never sent in the clear**. | Basic protection even with one shared secret. |
+| Rotating or resetting the secret | Rotate **from the tool with the current secret**. Reset by the **USB key file** (already the override). | Matches the adoption design. |
+| Reaching machines on other networks or behind a tunnel | **Manual address entry** in the tool, in addition to announcements. | Needed for G2 (user-supplied tunnel). |
+| Ending a telemetry stream | A stream **ends when the client's connection drops**, as well as on cancel. Cap of **4 simultaneous subscribers** per machine. | Protects C5 bandwidth when a client crashes. |
+| What "idle" means for config apply | **No job running**. A config waiting to apply takes effect between jobs, before the next queued job starts. | Keeps the print safe. |
+| Valid config but modules unreachable | **Reject the apply** with a detailed Error and keep the old config. | Never leave a machine half-configured. |
+| Where macros are stored; visual vs text | **Alongside the config** as a separate file, with the same validate-then-apply and conflict rules. The **visual form is the source**, text is generated from it and edits convert back (G3 equivalence). | Keeps config readable; one source of truth. |
+| A macro that waits for a condition during re-plan | A waiting macro **holds the job at a defined point**. The rolling window doesn't plan beyond it. | Predictable. |
+
+### Interfaces and UI
+
+| Open item | Default | Reason |
+|---|---|---|
+| Keeping the HMI interface and network API in sync | **One shared definition of operations** generates both. | Prevents drift. |
+| HMI display of Notify, Warn, Error, Popup | As specified in the Phase 2 message-classes row, with **core screens always available** even if a plugin UI is slow or broken. | Reliability of the on-machine HMI. |
+| How plugin UI reaches the tool and phone | **Shipped in the plugin package on the machine**. The tool and phone fetch it from the machine. | No separate install path. |
+| Plugin UI slowing core screens | Plugin UI **runs separately from core screens** and can't block them. | Reliability. |
+| Adapting plugin UI to HMI and phone | The **UI description is layout-flexible**, and the HMI and phone each pick a suitable layout. | One description, three surfaces. |
+
+### Desktop tool
+
+| Open item | Default | Reason |
+|---|---|---|
+| Camera and fleet cards | **Live video only while observed**, plus a **low-rate snapshot (about every 30 s)** for fleet cards from machines with a camera. Snapshots can be switched off. This is a deliberate small exception to C5's "live only while observed". | Keeps the fleet view useful. |
+| Card refresh and load of 50 cards | Cards use the **coarse state relay**: changes sent as they happen, plus a **5 s heartbeat**. | Low bandwidth; fits S5. |
+| Targeted vs whole firmware updates | **Component-level updates** (host, each module type): only components whose package changed are updated. | Matches the parked targeted-update idea and S7's time budget. |
+| Updating during a print | **Not allowed.** | Reliability. |
+| Module update order within a machine | Stage everything, then switch **modules first, then the host**. If any step fails, **roll back all of it**. | Keeps versions consistent. |
+| Size of the first rollout group | **2 machines or 5% of the fleet**, whichever is larger. | Meets staged rollout inside S7's 30 minutes. |
+| Between jobs | The machine **waits for the user to confirm the bed is clear**, unless the user has defined a bed-clearing macro to run. | Safe default. |
+| Who decides a machine is "free" | **Idle, queue empty, and bed marked clear.** | Matches the line above. |
+| A queued file missing from the drive | **Skip it**, raise a Warn, and continue with the next job. | Keeps the queue moving. |
