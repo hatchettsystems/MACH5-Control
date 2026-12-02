@@ -25,5 +25,5 @@ Option 3. Modules plan their own moves and are clock-synchronized. (Chosen by Jo
 - Planning logic exists on the modules as well as on the host. Planner behavior must be identical across modules, so one definition is shared across all of them. Needs confirming in Phase 3.
 - **Look-ahead is on the host.** Each move is sent with entry and exit speeds, so modules never disagree on corner speeds. A module that runs out of queued moves decelerates safely to a stop by itself.
 - Coordination between axes on different modules still needs explicit rules (open in Phase 3).
-- Reliability: a module must reach a safe state on its own if the network or host fails mid-move (open in Phase 3).
+- Reliability: a module reaches a safe state on its own if the network or host fails mid-move. **Tiered by cause:** a brief loss rides through on the queue, and a confirmed loss means controlled deceleration to a stop and hold. Thresholds are in the timing budget.
 - Clock sync accuracy becomes a measurable requirement (timing budget, Phase 3).

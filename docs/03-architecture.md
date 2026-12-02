@@ -24,5 +24,6 @@ Interviewed bottom-up, because motion timing sets the budgets for everything abo
 
 - **The host does look-ahead.** It sees the whole queue and all axes, and decides corner speeds. Each move is sent with **entry and exit speeds**, and the module plans the S-curve between them within its limits. Modules on different axes therefore never disagree on corner speeds. (Recommended by Claude, confirmed by Jonathan.)
 - **Starvation rule:** if a module's move queue runs dry, it **decelerates safely to a stop on its own** without waiting for the host.
+- **Link failure is tiered by cause.** A **brief loss** (a few missed messages) rides through on the queued moves. A **confirmed loss** of the host or network makes the module decelerate to a stop under controlled deceleration (within its jerk and acceleration limits) and hold. The thresholds ("brief" versus "confirmed") are set in the timing budget below.
 
-Open for this layer (interview continues): how far ahead the host sends moves (queue depth); how arcs, pressure advance and input shaping combine with the S-curve; timing budgets (clock-sync accuracy, command latency); what a module does when the network or host fails mid-move.
+Open for this layer (interview continues): how far ahead the host sends moves (queue depth); how arcs, pressure advance and input shaping combine with the S-curve; timing budgets (clock-sync accuracy, command latency, the brief/confirmed loss threshold).
