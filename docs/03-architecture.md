@@ -26,4 +26,13 @@ Interviewed bottom-up, because motion timing sets the budgets for everything abo
 - **Starvation rule:** if a module's move queue runs dry, it **decelerates safely to a stop on its own** without waiting for the host.
 - **Link failure is tiered by cause.** A **brief loss** (a few missed messages) rides through on the queued moves. A **confirmed loss** of the host or network makes the module decelerate to a stop under controlled deceleration (within its jerk and acceleration limits) and hold. The thresholds ("brief" versus "confirmed") are set in the timing budget below.
 
-Open for this layer (interview continues): how far ahead the host sends moves (queue depth); how arcs, pressure advance and input shaping combine with the S-curve; timing budgets (clock-sync accuracy, command latency, the brief/confirmed loss threshold).
+### Timing budget
+
+| Budget | Value | Why |
+|---|---|---|
+| Clock agreement between any two motion modules, during a print | **≤ 10 µs** | At 500 mm/s a 10 µs error is about 5 µm of position difference, well below print resolution (S2). Chosen by Jonathan. |
+| Brief vs confirmed link loss threshold | *Open* | See the link-failure rule above. |
+| Host-to-module command latency | *Open* | |
+| Move queue depth (how far ahead the host sends) | *Open* | |
+
+Open for this layer (interview continues): queue depth; how arcs, pressure advance and input shaping combine with the S-curve; the open timing rows above.
