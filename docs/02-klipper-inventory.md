@@ -178,7 +178,7 @@ These Klipper features didn't come up in the interview. Each default is my propo
 
 | Klipper feature | Proposed class | Reason | Goal |
 |---|---|---|---|
-| Motor idle timeout, stepper enable/disable | **Port** | Basic safe behavior. | S1 |
+| Motor idle timeout, stepper enable/disable | **Redesign** (reviewed) | Users shouldn't move axes by hand while the machine is powered. Instead of releasing motors when idle, MACH5 **holds position at a configured level after a print finishes**, which prevents gantry droop (e.g. flying gantries). Matters most on open-loop motors. Hold level is configurable (per axis is for Phase 3). Explicit enable/disable commands remain. | S1, P2 |
 | Position limits and move bounds checking | **Port** | Prevents crashes. | S1 |
 | Shutdown and emergency-stop semantics (what happens on a fault) | **Port** (details **Redesign** in Phase 3) | Safe state on any fault. | S1 |
 | Standard offsets and overrides (`G92`, `M220`, `M221`, `M105` and similar) | **Port** | Standard G-code from slicers. | C4 |
