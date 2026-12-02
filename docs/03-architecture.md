@@ -174,3 +174,9 @@ At launch the fleet view offers (Jonathan's choices):
 - **Alerts and attention list:** printers needing attention (faulted, runout, finished), sorted by urgency.
 - **Job distribution:** send a job to the next free printer or a chosen group (the Phase 2 job queue).
 - Open: camera thumbnails need a low-rate image even when a printer isn't observed, which C5 and the camera-add-on rule (shown only while observed) don't cover; how the card refresh relates to coarse state relay; the load of 50 cards at once (S5).
+
+#### Job queue
+
+- **Each machine runs its own queue, and the desktop tool schedules** (Jonathan's choice). The tool decides which machine gets which job and may reorder, and the machine starts the next queued job itself. **Closing the tool doesn't stop printing**, and a machine still works through jobs already on its drive when air-gapped.
+- Flow: the tool uploads the file to a machine's USB drive (Phase 2), adds it to that machine's queue, and the machine pre-processes and runs it.
+- Open: what the machine does between jobs (bed clearing, cooldown, wait for the user); who decides a machine is "free"; behavior if a queued file is missing from the drive.
