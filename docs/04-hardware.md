@@ -457,3 +457,52 @@ Revised by the Pi-host decision; all unverified until a prototype exists.
 2. Two G4 modules (one FOC axis, one heater) on a CAN FD bus.
 3. Measure: sync jitter, worst-case ISR latency, dropped frames at peak load, SPI queue depth, Pi planning load at 3,000 segments/s, Pi RAM with an example plugin.
 4. Repeat the bridge test on a G474 to decide the production part.
+
+### Jonathan: H7 is cheap insurance (about $6 more); estimate CAN traffic for 11 motors (4 Y, 2 X, 1 E, 4 Z)
+
+**Decision (Jonathan):** the production bridge is the **STM32H723**, not the G474. Reasons that support it: larger and configurable FDCAN message RAM, 3 FDCAN, ISR headroom, room to generate compressed steps on the bridge, and one fewer risk before the prototype. The G474 stays a possible later cost-down, only if the stress test passes. This supersedes the earlier G474 production recommendation.
+
+**CAN FD bus traffic estimate (Claude's calculation; not measured):**
+
+*Assumptions:* 11-bit IDs, 1 Mbit/s arbitration phase, 5 Mbit/s data phase, bit rate switching on. Fixed overhead ≈ 30 bits at the arbitration rate (30 µs) per frame. Data phase = 5 + 8·bytes + 4 + CRC (17 or 21 bits) + fixed stuff bits. "Worst" adds 20% dynamic bit-stuffing on the data phase and 3 bits on the header. Setpoint = int32 position + int32 velocity = 8 bytes per motor, 1 kHz, plus a 4-byte timestamp and 4 bytes sequence/flags. Status feedback = 12 bytes per motor at 100 Hz.
+
+**Frame times:**
+
+| Payload | Typical | Worst |
+|---|---|---|
+| 8 B | 49 µs | 55 µs |
+| 12 B | 56 µs | 63 µs |
+| 48 B | 114 µs | 133 µs |
+| 64 B | 140 µs | 164 µs |
+
+**Setpoint traffic, 11 motors at 1 kHz (share of one bus):**
+
+| Scheme | 2 Mbit/s data | 5 Mbit/s data | 8 Mbit/s data |
+|---|---|---|---|
+| A. One frame per motor (11 frames/ms) | 103–118% (**fails**) | 61–69% (**fails 50% budget**) | 51–57% (**fails**) |
+| B. Broadcast all 11 motors in 2 frames (64 B + 48 B) | 55–64% (fails) | **25–30%** | 18–21% |
+| C. Broadcast, two buses (6 motors + 5 motors) | 30–36% / 24–28% | **14–16% / 11–13%** | 10–12% / 8–10% |
+
+**Key finding:** per-motor frames are the wrong design. The fixed ~30 µs overhead per frame dominates small payloads. Because every module on a bus hears every frame, the bridge sends setpoints for all axes in a few large **broadcast frames** at the same instant, and each module filters by ID to the frame carrying its axes. This also keeps the setpoints for all axes sample-aligned. The frame count does not change if we use 6-byte setpoints (int16 velocity), so the saving would be small.
+
+**Total on one bus at 5 Mbit/s (11 motors):**
+
+| Item | Share |
+|---|---|
+| Setpoint broadcast, 1 kHz | 25–30% |
+| Motor status feedback, 11 × 100 Hz | 6–7% |
+| Sync frame at 100 Hz | 0.5% |
+| Heater temps, fans, commands, config, heartbeats (estimate) | ~1.5% |
+| **Steady total** | **~34–39%** |
+| Probe stream while probing (1 kHz, 8 B) | +5–7% |
+| **During probing** | **~41–46%** |
+| Input-shaper accelerometer stream (calibration only, not printing) | +~4–5% |
+
+This fits the Phase 3 budget (≤50% steady, ~80% bursts) on one bus, but with **thin margin**: it depends on reaching 5 Mbit/s, on 1 kHz status feedback not being requested (10× the status rate would add ~60%), and on firmware updates never running during a print.
+
+**Recommendation:**
+1. **Design the 11-motor machine for two buses** (for example Y and X on one, Z and E on the other). Each bus then runs about 20% steady. A smaller machine (≤6 motors) fits one bus with ~14–16% setpoint load.
+2. Keep the setpoint design as **broadcast frames with ID filtering**, not per-motor frames.
+3. Treat **5 Mbit/s as a requirement**, not a hope: 2 Mbit/s fails for 11 motors on one bus. Bus length, stub length and termination must be designed for it (a cable-length limit to be set in the prototype stage).
+4. Message priority order (Phase 3) holds: stop > sync > setpoints > feedback > telemetry > bulk. Bulk transfers (firmware, config) are disallowed while printing.
+5. **Open:** confirm that the module hardware (FOC G4 parts) can receive and decode a 64-byte frame every ms alongside its own control loop; and whether 1 kHz setpoints are even necessary for slow axes (Z could take 500 Hz, which saves ~5% on its bus).
