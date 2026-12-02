@@ -151,3 +151,16 @@ Where **D** differs from Phase 3's wording: the "compact trajectory segments" be
 - How many FDCAN modules the chosen H7-class part really has.
 - Interpolation error at full speed.
 - Whether the P4 can run geometry, look-ahead, UI and plugins alongside the setpoint feed.
+
+## Decision (Jonathan): explore D, with B as the fallback for step/dir modules
+
+- **Direction: option D (timestamped setpoint stream)** from the bridge chip, **with option B (compressed steps) for legacy modules that need STEP/DIR**. Each module declares at discovery what it accepts: **setpoints** (FOC and capable modules) or **steps** (legacy step/dir boards, which then only replay). The bridge produces whichever format the module declared. Status: **provisional**, until the verification list above is done.
+- **Bridge chip candidate (Jonathan): ST STM32H723ZET6**, which Jonathan says has **3 CAN FD lines**. Claude's web search could not confirm the instance count for the H723, so verify against the datasheet before relying on it. The bridge is the single time master across all its lines.
+- **AP module contents (provisional):** the P4-class host, the bridge chip with the CAN FD lines, network chip, and the standard connector (CAN FD, power, stop line, USB, display).
+- Changes made to earlier docs after Jonathan's go-ahead: `docs/03-architecture.md` data-flow wording and `docs/decisions/0002-distributed-motion-planning.md` (see their revision notes).
+
+### Next steps for this decision
+
+1. Benchmark plan: clock sync across two real modules (hardware timestamps), bus load at the real bit rate, interpolation error at full speed, step-rate limits on a legacy board.
+2. Define the setpoint batch format and the module capability declaration (a Phase 3 interfaces item, now with hardware input).
+3. Confirm FDCAN instance count, timestamp time-base sharing and message-RAM partitioning on the H723.
