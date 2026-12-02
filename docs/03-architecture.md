@@ -1,6 +1,6 @@
 # 03 — Functional Architecture
 
-Status: **DRAFT — interview finished; remaining open items filled with Claude's recommended defaults (see the last section); awaiting sign-off by Jonathan**
+Status: **SIGNED OFF by Jonathan — Phase 3 complete.** Items in the last section are Claude defaults that Jonathan accepted at sign-off.
 
 Defined by responsibilities, data flows, timing budgets and interfaces. **No chip, board names or part numbers.** The module network is CAN FD (hard constraint C6), so that bus may be named; its limits are assumptions this phase may use.
 
