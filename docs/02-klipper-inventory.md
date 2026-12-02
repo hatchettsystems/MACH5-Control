@@ -90,3 +90,12 @@ Every row traces to a goal in `docs/01-goals.md` (P1–P4, S1–S10, C1–C5, G1
 | Bed screw adjustment helpers (`screws_tilt_adjust`, `bed_screws`) | **Port** | Hobbyist bed leveling. | Audience |
 | Delta calibration | **Port** | Needed for the delta preset (Area 1). | Third-party printers |
 | Probe accuracy / repeatability tests | **Port** | Lets users and tests check probe health. | S1 |
+
+## Area 4 — Extrusion and resonance
+
+| Klipper feature | Class | Reason | Goal |
+|---|---|---|---|
+| Pressure advance | **Port** (capability) | Sharper corners and cleaner extrusion. How it combines with the S-curve motion profile is a Phase 3 question. | P2, S2 |
+| Input shaping / resonance compensation (with accelerometer measurement) | **Port** (capability) | Ringing reduction, needed for the Klipper-baseline comparison. How it combines with the S-curve profile (which already smooths acceleration) is a Phase 3 question. | P2, S2 |
+| Firmware retraction (`G10`/`G11`), rotation-distance calibration, extrusion limits, cold-extrusion protection | **Port** | Standard behavior and basic protection. | S1, C4 |
+| Multiple extruders and tool changing | **Port** | Includes tool offsets and swap handling, using the auxiliary axes from Area 1 where needed. | Audience, third-party printers |
