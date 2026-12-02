@@ -123,3 +123,15 @@ Jonathan's stated preference: **CAN FD between all modules**. Per the phase rule
 | Stepper driver configuration and diagnostics | **Port** | Set and read driver current, microsteps, stall and error status. | S1, Audience |
 | Closed-loop and FOC motor control | **New** | Servo-style motors with feedback, alongside open-loop steppers. Which is the default is for Phase 3. | P2, S2 |
 | Support for many third-party boards (Klipper runs a long tail of boards as they are) | **Redesign** | MACH5 is **ported to the microcontroller family used by popular existing controller boards** (examples named by Jonathan: MKS Monster 8, Octopus 1.1; examples only, not decisions). Those boards lack what the module network needs, so a **Hatchett-made companion module** is added to them. Jonathan will design that module hardware. Arbitrary unmodified boards are not supported. | S9, third-party printers |
+
+## Area 7 — G-code, macros and print flow
+
+### Print flow
+
+| Klipper feature | Class | Reason | Goal |
+|---|---|---|---|
+| Pause, resume, cancel, emergency stop, printing from stored files | **Port** | Core operation. | S1, U1 |
+| Exclude object | **Port** | Cancel one failed part without losing the rest. | S1, Audience |
+| Job queue | **Port** | Several prints in sequence, important for farms. | P3, Audience |
+| Timelapse | **Port** | Needs a camera on the machine, which the parked hypotheses treat as an add-on. Capture moments and video assembly are for Phase 3. | Audience |
+| Guided filament load / unload / change | **Port** | Step-by-step from the HMI, with temperature handling. | U1, S10 |
