@@ -148,3 +148,15 @@ Jonathan's stated preference: **CAN FD between all modules**. Per the phase rule
 | Klipper macro syntax (Jinja templating) | **Redesign** | Replaced by MACH5's own syntax, visual first. Imported by G1. | G1, G3 |
 
 Open for Phase 3: whether the shell-command escape hatch (Klipper's `gcode_shell_command`, running host programs) has a place on a machine with no host operating system exposed to users.
+
+## Area 8 — Configuration, updates and diagnostics
+
+| Klipper feature | Class | Reason | Goal |
+|---|---|---|---|
+| Editing config (`printer.cfg` and includes) | **Redesign** | The user **downloads the config through the desktop tool**, edits it there, and saves it back with authenticated access (U2). No file editing on the machine. | U2, C5, P1 |
+| Config backups | **Redesign** | The desktop tool **automatically keeps the last N saved configs** and trims older ones. **N is user-defined, default 5.** | U2, S1 |
+| Config validation and rollback (restore a previous version) | **Port** (capability) | Validate before applying, and restore a backed-up version if needed. | S1 |
+| `SAVE_CONFIG` (machine writes calibration results into config) | **Redesign** | Calibration results (mesh, offsets, tuning) still need to persist. Where they live relative to the user's config is a Phase 3 question. | S3 |
+| Firmware update with rollback, for the machine and its modules | **Redesign** | Klipper has no built-in safe update path. Updates must roll back automatically on failure, and run fleet-wide (S7). | S1, S7 |
+| Logs and diagnostic export | **Redesign** | A support bundle exported from the desktop tool, with no command-line access. | S1, U2 |
+| Pre-print health checks | **New** | Verify sensors, heaters, modules and probe before a print starts, and report problems clearly. | S1, S3 |
