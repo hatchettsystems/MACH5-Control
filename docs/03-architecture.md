@@ -185,4 +185,6 @@ At launch the fleet view offers (Jonathan's choices):
 
 - The stop trajectory no longer adds standing traffic: it is sent only on pause. Normal print traffic is trajectory segments, heater and sensor data, clock sync and probe streams.
 - Rough estimate (unverified): 8 axes at ~100 segments/s each is on the order of 1 Mbit/s including overhead, well within CAN FD capacity. Probe and accelerometer streams are the heaviest bursts.
-- Open: the bus bit rates and topology (C6 gives CAN FD; rates are for Phase 4), a utilization cap (Jonathan unsure: needs the real segment size), priority of pause and stop messages over normal traffic, and what happens to traffic when a burst (e.g. input-shaping capture) runs during a print.
+- **Budget (confirmed by Jonathan):** normal print traffic ≤ **50%** of bus capacity, with short bursts (probe or accelerometer capture) up to ~**80%**.
+- **Message priority, highest first:** e-stop; stop and pause; clock sync; heater and fault messages; trajectory segments; probe and accelerometer streams; bulk transfers (e.g. updates).
+- Open: the bus bit rates and topology (C6 gives CAN FD; rates are for Phase 4); verify the percentages against real segment sizes; how a burst during a print is limited so it can't starve trajectory segments.
