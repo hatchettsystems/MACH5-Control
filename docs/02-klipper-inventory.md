@@ -170,4 +170,21 @@ Open for Phase 3: whether the shell-command escape hatch (Klipper's `gcode_shell
 | KlipperScreen | **Redesign** | Becomes the on-machine HMI (U1), at minimum matching KlipperScreen functions (S10). | U1, S10 |
 | Webcam / camera streaming (Klipper delegates it to a separate Pi-class computer) | **Redesign** | Microcontrollers don't handle video well. Streaming comes from an **optional camera add-on** that is shown only while observed. The machine runs fully without it (C1). Whether the add-on contains a Pi-class computer is for Phases 3 and 4. | C1, C5, S1 |
 | Notifications and alerts | **Port** (capability) | Print finished, errors, runout and so on, delivered to the desktop tool and mobile app. With no Hatchett cloud (non-goal), delivery paths need a Phase 3 decision. | S1, U2, U3 |
-| Plugin / extension system (Klipper extras) | *Pending* | You asked for an extension system, but Klippy extras compatibility is a non-goal. Needs a clarification. | P4, G3 |
+| Plugin / extension system (Klipper extras) | **Redesign** | Third parties get **full access, on both the machine and the desktop tool**. It is the user's machine and responsibility. MACH5 runs sanity checks on what a plugin asks for, but isn't responsible for the outcome. Not Klippy-extras compatible (a non-goal). Notes: (1) S1 should count only MACH5-attributable failures, so plugin-caused failures are excluded. (2) How plugins interact with the copyleft clause is open question 4 in ADR 0001. | P4, G3, S1 |
+
+## Not discussed: proposed defaults (NOT yet reviewed by Jonathan)
+
+These Klipper features didn't come up in the interview. Each default is my proposal and needs your review.
+
+| Klipper feature | Proposed class | Reason | Goal |
+|---|---|---|---|
+| Motor idle timeout, stepper enable/disable | **Port** | Basic safe behavior. | S1 |
+| Position limits and move bounds checking | **Port** | Prevents crashes. | S1 |
+| Shutdown and emergency-stop semantics (what happens on a fault) | **Port** (details **Redesign** in Phase 3) | Safe state on any fault. | S1 |
+| Standard offsets and overrides (`G92`, `M220`, `M221`, `M105` and similar) | **Port** | Standard G-code from slicers. | C4 |
+| Messages and prompts to the user (`RESPOND`-style) | **Port** | Needed by macros to show messages on the HMI and desktop tool. | G3, U1, U2 |
+| Character LCD and hardware display drivers (`display`) | **Drop** | Replaced by the on-machine HMI. | U1 |
+| Stored-file printing and file management | **Port** | Part of print selection on the HMI. | U1, S10 |
+| Board flashing tools | **Redesign** | Replaced by the firmware update path with rollback. | S7 |
+| Laser / spindle PWM tooling | **Drop** | Non-FDM is a non-goal. | Non-goals |
+| Custom ADC sensors, angle sensors and other uncommon sensor modules | **Defer** | Long tail. Revisit based on user demand. | — |
