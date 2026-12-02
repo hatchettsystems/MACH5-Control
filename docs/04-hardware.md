@@ -271,3 +271,19 @@ Families to evaluate (from Claude's memory, **unverified**): TI Sitara, NXP i.MX
 1. Shortlist candidates against the criteria above (research needed, with stock checked).
 2. Reliability design for frequent power loss (read-only image, storage, watchdog).
 3. Prototype on an evaluation board or system-on-module from the chosen family while the custom board is designed.
+
+### Update: STM32MP and the "do I really want this route" question (Jonathan is undecided)
+
+Jonathan finds the STM32MP family interesting and is unsure whether the Linux/BGA route is the only way to get what he wants.
+
+**Findings (web results; verify):**
+- **Octavo OSD32MP1 system-in-package:** the STM32MP1 processor, a power-management chip, up to 1 GB DDR3, and passives in one **18×18 mm BGA, 302 balls, 1 mm pitch**. DDR layout and power sequencing are done inside the package, so the first BGA board involves **no DDR routing**. Sources are vendor and press material from 2019 onward: check current part numbers and stock. OpenSTLinux and CubeMX compatibility reported.
+- **ST MP13:** described by ST as low-power and fitting a simple four-layer PCB. Core counts and figures in a garbled flyer are unconfirmed. The MP25 is a newer family (Cortex-A35 plus M33, DDR4 support).
+- **Not found:** the 10-year longevity commitment, built-in high-speed USB and CAN FD on the MP parts, mainline Linux status per part.
+
+**Honest comparison (Claude):**
+- Needs Linux: native-code mod-style plugins, a rich touch HMI at KlipperScreen parity without extra work, a mature Wi-Fi/TLS/USB/filesystem stack, Phase 3's whole-job pre-processing as written.
+- MCU host does better: reliability (priority 1), near-instant boot, simple power-loss behaviour, cost, less maintenance. Bambu's P1/A1 ships an MCU-class host at scale.
+- The Linux route is **not the only way**; it is the way to get all of the above without compromise.
+
+**Way to reduce the risk (Claude's suggestion):** keep the AP module's standard connector (host class swappable) and **prototype the software on an ST evaluation board (an STM32MP13 or MP15 discovery board)** before committing to a custom BGA board. Run the benchmark list on real hardware first.
