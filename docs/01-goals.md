@@ -21,6 +21,15 @@ MACH5 is a full-stack control system for FDM 3D printers, replacing Klipper for 
 
 Not primary audiences: industrial/professional users (traceability, audit), and printer builders/integrators as a distinct persona. Third-party printers are still in scope as machines (see above); this line is about who we optimize workflows for.
 
+## User interfaces
+
+MACH5 has two separate user-facing surfaces:
+
+- **U1. On-machine HMI.** Everything needed to operate the machine lives on the machine's own display: at minimum everything KlipperScreen can do (print selection, temperature control, etc.). It works with no network and no desktop tool.
+- **U2. Desktop management tool.** Run on a desktop machine, with proper authenticated access. The machine serves its configuration as a file for this tool to edit, and the tool is the fleet management interface (P3). It receives live telemetry over the network.
+
+The machine does **not** host a rich web UI. Serving is kept to the minimum, to save the main controller's resources.
+
 ## Priorities
 
 Ranked. When goals conflict, the higher one wins.
@@ -41,8 +50,9 @@ Ranked. When goals conflict, the higher one wins.
 | S5 | Fleet (P3) | One management instance supports at least 50 printers without degradation. | Load test with 50 real or simulated printers. |
 | S6 | Fleet (P3) | A new printer is discovered and adopted into the fleet in ≤ 1 minute. | Timed from power-on to adopted. |
 | S7 | Fleet (P3) | Fleet-wide firmware update of 50 printers completes in ≤ 30 minutes, with automatic rollback of any printer that fails. | Timed update run, with injected failures. |
-| S8 | Fleet (P3) | Fleet view shows printer state ≤ 1 second stale. | Measured end to end under the S5 load. |
+| S8 | Fleet (P3) | Printer state shown in the desktop tool is ≤ 1 second stale for printers being observed. | Measured end to end under the S5 load. |
 | S9 | Ease of setup | A competent builder gets a non-Hatchett printer printing in ≤ 1 hour using a guided config tool. | Timed trial with builders who have not seen MACH5 before. |
+| S10 | Ease of setup | The on-machine HMI covers every function KlipperScreen offers. | Feature checklist built from KlipperScreen in Phase 2; 100% of items Ported or consciously Dropped. |
 
 Open: "No SBC" (P1) is covered as constraint C1. See Open questions.
 
@@ -55,6 +65,7 @@ Open: "No SBC" (P1) is covered as constraint C1. See Open questions.
   - Forks and derivatives must be published openly, not closed.
   - A manufacturer may not sell machines that ship with MACH5 without a commercial license from Hatchett. Hatchett offers it as either a perpetual license or a per-machine fee. Pricing and terms are for an ADR.
   - Note: because of the manufacturer restriction this is *not* OSI "open source"; call it source-available in public materials. Third-party **printers** are supported (users and hobbyist builders), but commercial machine vendors need a commercial license from Hatchett (perpetual or per-machine).
+- **C5. Light network footprint.** The machine serves only its configuration file and telemetry. Live telemetry is sent only while the machine is actively being observed, to save network bandwidth and machine resources.
 - **C4. Standard G-code compatibility.** Standard motion/temperature G-code as emitted by common slicers (G0/G1/G2/G3, G28, G90/G91, M104/M109/M140/M190, M106/M107 and similar) works unchanged. Built-in Klipper-specific commands (e.g. `SET_VELOCITY_LIMIT`) are not covered. User-defined macros such as `PRINT_START` are not part of Klipper itself; MACH5 supports them through its own macro facility (G3).
 
 ## Non-goals
@@ -79,3 +90,6 @@ Open: "No SBC" (P1) is covered as constraint C1. See Open questions.
 5. ~~Scope of G-code compatibility~~ Resolved: standard G-code only (C4).
 6. ~~Timeline, budget, team size~~ Resolved: none to record.
 7. **Macro text form (G3):** the optional text form of a macro: Klipper-compatible Jinja templating, or its own syntax? The import tool (G1) would translate Klipper macros into the visual/text form.
+8. **Telemetry vs fleet overview:** C5 says telemetry flows only while observed. Does the fleet view of 50 printers need a low-rate always-on summary (online/printing/faulted), or is anything not being observed shown as unknown?
+9. **Where is the macro (G3) node editor?** Presumably the desktop tool (U2). Confirm.
+10. **Web page vs desktop tool:** your note mentions a "served web page" but also a desktop tool. Is there any browser-accessible page at all, or only the desktop tool (U2)?
