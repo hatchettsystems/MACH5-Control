@@ -26,6 +26,17 @@ Interviewed bottom-up, because motion timing sets the budgets for everything abo
 - **Starvation rule:** if a module's move queue runs dry, it **decelerates safely to a stop on its own** without waiting for the host.
 - **Link failure is tiered by cause.** A **brief loss** (a few missed messages) rides through on the queued moves. A **confirmed loss** of the host or network makes the module decelerate to a stop under controlled deceleration (within its jerk and acceleration limits) and hold. The thresholds ("brief" versus "confirmed") are set in the timing budget below.
 
+### Where each motion feature is applied
+
+| Feature | Applied by | Notes |
+|---|---|---|
+| Arcs (`G2`/`G3`) | **Host**, as true arcs | Arcs stay arcs in the path sent to modules, so modules must accept arc moves, not only straight segments. |
+| Input shaping | **Host**, on the path | Output is consistent across modules because it is computed once. |
+| S-curve profile (jerk-limited) | **Modules**, for their own axes | Between the entry and exit speeds the host provides. |
+| Pressure advance | **Modules**, for the extruder axes | Local to the module driving the extruder. |
+
+Open: how input shaping on the host interacts with entry/exit speeds and the S-curve (e.g. whether shaping changes corner speeds), and the module interface for arc moves.
+
 ### Timing budget
 
 | Budget | Value | Why |
