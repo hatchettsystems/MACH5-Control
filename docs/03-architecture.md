@@ -149,3 +149,9 @@ Not selected: a code printed on the machine, and a physical button press.
 - **The HMI uses a local interface with direct access to the host**, separate from the network API (Jonathan's choice). It works even if the network service is down, which suits no-network operation (U1) and USB-only machines.
 - **Cost:** two interfaces to keep in sync (the HMI's local interface and the network API). Both must offer the same capabilities where it matters, such as print control, files, messages and popups.
 - Open: how drift between the two is prevented (e.g. both generated from one definition of operations); how the HMI shows the Phase 2 message classes (Notify, Warn, Error, Popup); the HMI's own timing needs (screen update rates).
+
+### Plugin UI
+
+- Plugins can add custom UI to **all three surfaces**: the desktop tool (U2), the on-machine HMI (U1), and the mobile app (U3, later).
+- Consequence: the toolkit needs a **UI description that all three can render**, not code tied to one surface. A plugin's UI can't depend on a browser (the machine serves none) or on one operating system.
+- Open: how a plugin's UI reaches the desktop tool and phone (shipped with the machine, installed separately, or both); whether plugin UI on the HMI can block or slow core screens; how UI built for a big screen adapts to the HMI and phone.
