@@ -242,3 +242,32 @@ Open: pick the host part (check high-speed USB, RAM and supply); confirm the bri
 - **Not researched:** Infineon CYW55513 (no results found), other Murata modules.
 - **Consequences of a host-driven part:** the STM32 host runs the network stack (and probably TLS) using the vendor's host driver, which costs host RAM and CPU (keep the external RAM option). Updates of the Wi-Fi firmware file join the S7 update path.
 - **Open (verify):** exact certification regions; STM32 driver support; **whether the firmware file can be redistributed under MACH5's source-available license** (a question for counsel alongside ADR 0001); stock and alternates; antenna design.
+
+## Decision (Jonathan): the host is a Linux-capable application processor in BGA
+
+Jonathan looked at the Creality K1 mainboard and the Bambu AP board (photos) and decided to use a **BGA application processor with DRAM beside it on our own board**, since both products use a host that is not a pure microcontroller. Claude did not identify the chips from the photos and does not guess part numbers.
+
+**Supersedes** (earlier host options): the ESP32-P4 host, the two-STM32 host proposal (host H7 plus bridge H7), and the "plan as it prints" change to Phase 3. **The Phase 3 line "pre-process the whole job before starting" stays as signed off**, because a Linux-class host handles 100 MB comfortably.
+
+**What stays:** the bridge chip (STM32H723ZET6, 3 CAN FD lines confirmed) for CAN FD timing, clock sync and stop behaviour, kept independent of Linux, which is not real-time; the AP module concept; option D with B for step/dir modules; a dual-band Wi-Fi module (Murata 2GF or 1MW leads); the stop line and e-stop design.
+
+**What this simplifies:** built-in high-speed USB for the drive; plentiful RAM; the SoC can drive the display directly; native-code plugins (closer to "full access"); no 35 s pre-processing risk.
+
+**What it makes harder:** reliability moves to software (read-only system image, storage design for frequent unclean power-offs, watchdog, boot time); long-term kernel and board-support maintenance; a first BGA board (expect a respin or two).
+
+### Selection criteria for the application processor
+
+- Mainline Linux support and open documentation.
+- **DRAM inside the package** where possible (avoids DDR routing; only the BGA fanout remains).
+- Long-term supply (Jonathan has seen stock problems) and an extended longevity commitment.
+- Built-in high-speed USB, direct display output, SDIO for Wi-Fi, Ethernet.
+- BGA pitch of 0.8 mm or wider (avoids exotic PCB processes), and a reasonable layer count (assume 6 layers).
+- Price, and temperature grade.
+
+Families to evaluate (from Claude's memory, **unverified**): TI Sitara, NXP i.MX, ST STM32MP, Microchip SAMA, and the smaller Allwinner and Rockchip parts with in-package DRAM.
+
+### Next
+
+1. Shortlist candidates against the criteria above (research needed, with stock checked).
+2. Reliability design for frequent power loss (read-only image, storage, watchdog).
+3. Prototype on an evaluation board or system-on-module from the chosen family while the custom board is designed.
