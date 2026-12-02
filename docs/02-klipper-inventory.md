@@ -135,3 +135,16 @@ Jonathan's stated preference: **CAN FD between all modules**. Per the phase rule
 | Job queue | **Port** | Several prints in sequence, important for farms. | P3, Audience |
 | Timelapse | **Port** | Needs a camera on the machine, which the parked hypotheses treat as an add-on. Capture moments and video assembly are for Phase 3. | Audience |
 | Guided filament load / unload / change | **Port** | Step-by-step from the HMI, with temperature handling. | U1, S10 |
+
+### G-code and macros
+
+| Klipper feature | Class | Reason | Goal |
+|---|---|---|---|
+| Arc moves (`G2`/`G3`, Klipper's `gcode_arcs`) | **Redesign** | Klipper converts arcs to many line segments. MACH5 executes **true arcs**. How they combine with the S-curve profile is a Phase 3 question. (Note: this "G2/G3" is the G-code command, unrelated to goal G3 for macros.) | C4, P2, S2 |
+| Macro variables, including values saved across restarts (`save_variables`) | **Port** (capability) | Needed by the macro facility in the new syntax. | G3 |
+| Conditions, loops and math in macros | **Port** (capability) | Part of "powerful enough". | G3 |
+| Reading machine state in macros (temperatures, positions, tool, progress, sensors) | **Port** (capability) | Part of "powerful enough". | G3 |
+| Events, timers and delayed actions (`delayed_gcode`, event hooks) | **Port** (capability) | Run macros on events (print start/end, errors, runout) and after delays or repeating. | G3 |
+| Klipper macro syntax (Jinja templating) | **Redesign** | Replaced by MACH5's own syntax, visual first. Imported by G1. | G1, G3 |
+
+Open for Phase 3: whether the shell-command escape hatch (Klipper's `gcode_shell_command`, running host programs) has a place on a machine with no host operating system exposed to users.
