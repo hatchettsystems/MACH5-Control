@@ -53,9 +53,9 @@ Open: "No SBC" (P1) is covered as constraint C1. See Open questions.
 - **C3. Source-available, open forks, no manufacturer redistribution.** Intent (license text to be settled in an ADR with legal review):
   - Anyone may use, modify and run it, including to make money (print farms, small businesses, hobbyists selling prints).
   - Forks and derivatives must be published openly, not closed.
-  - A manufacturer may not sell machines that ship with MACH5 without a separate agreement with Hatchett.
-  - Note: because of the manufacturer restriction this is *not* OSI "open source"; call it source-available in public materials. Third-party **printers** are supported (users and hobbyist builders), but commercial machine vendors need a license from Hatchett.
-- **C4. Standard G-code compatibility.** Standard motion/temperature G-code as emitted by common slicers (G0/G1/G2/G3, G28, G90/G91, M104/M109/M140/M190, M106/M107 and similar) works unchanged. Klipper extended commands (`SET_*`, `PRINT_START` parameters) and `gcode_macro`/Jinja macros are **not** covered; the import tool (G1) may translate what it can.
+  - A manufacturer may not sell machines that ship with MACH5 without a commercial license from Hatchett. Hatchett offers it as either a perpetual license or a per-machine fee. Pricing and terms are for an ADR.
+  - Note: because of the manufacturer restriction this is *not* OSI "open source"; call it source-available in public materials. Third-party **printers** are supported (users and hobbyist builders), but commercial machine vendors need a commercial license from Hatchett (perpetual or per-machine).
+- **C4. Standard G-code compatibility.** Standard motion/temperature G-code as emitted by common slicers (G0/G1/G2/G3, G28, G90/G91, M104/M109/M140/M190, M106/M107 and similar) works unchanged. Built-in Klipper-specific commands (e.g. `SET_VELOCITY_LIMIT`) are not covered. User-defined macros such as `PRINT_START` are not part of Klipper itself; MACH5 supports them through its own macro facility (G3).
 
 ## Non-goals
 
@@ -67,13 +67,15 @@ Open: "No SBC" (P1) is covered as constraint C1. See Open questions.
 ## Secondary goals
 
 - **G1.** One-time Klipper `printer.cfg` import tool, to ease migration.
+- **G3.** User-defined macros: users can define their own named macros (e.g. `PRINT_START`, `PRINT_END`) and call them from G-code, as they can in Klipper. Whether the macro syntax matches Klipper's Jinja-style templating is open (see Open questions).
 - **G2.** Let the user point MACH5 at a tunnel or gateway they supply and manage (configuration support only; Hatchett provides and operates no such service).
 
 ## Open questions
 
-1. **License text** for C3: intent is recorded above; the actual license (custom, or a base like GPLv3/PolyForm plus a manufacturer clause) needs an ADR and legal review. Should Hatchett offer a commercial license to manufacturers?
+1. **License text** for C3: intent is recorded above; the actual license (custom, or a base like GPLv3/PolyForm plus a manufacturer clause) needs an ADR and legal review. 
 2. ~~Klipper config/plugin compatibility~~ Resolved: import tool only (G1); no runtime compatibility.
 3. ~~Cloud/remote access service~~ Resolved: non-goal for Hatchett to host; user-supplied tunnel/gateway pointer is a goal (G2).
 4. ~~Numeric targets~~ Resolved: fleet (S5–S8) and third-party onboarding (S9).
 5. ~~Scope of G-code compatibility~~ Resolved: standard G-code only (C4).
 6. ~~Timeline, budget, team size~~ Resolved: none to record.
+7. **Macro syntax (G3):** should MACH5 macros use Klipper-compatible Jinja templating, or its own syntax? The import tool (G1) would translate between them.
