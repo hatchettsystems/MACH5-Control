@@ -127,3 +127,9 @@ Not selected: a code printed on the machine, and a physical button press.
 - **Machines announce themselves on the local network** (Jonathan's choice). Each machine broadcasts a small announcement **without secrets**: name, machine type, and whether it is claimed. The desktop tool lists what it hears, which is how adoption (S6, ≤ 1 minute) and the fleet view start with no cloud (C2).
 - Limits: works on one local network. Machines on other networks or behind a user-managed tunnel (G2) can't be found by announcement alone; manual address entry was not selected, so reaching them is **open**.
 - The announcement answers the earlier open question about what the API serves without a secret: discovery information only.
+
+### Telemetry and observation
+
+- **Coarse state** (online, printing, faulted, progress) is relayed by each printer on its own (C5).
+- **Live high-rate telemetry** is sent only to a client that **subscribes**, and **continues until the client cancels** (Jonathan's choice). A client that crashes or loses the network can leave a stream running, which uses bandwidth (C5) until something stops it.
+- Open: whether the machine should end a stream when the client's connection drops (even without a keep-alive scheme); stream rates and what counts as "live" data; a cap on simultaneous subscribers per machine.
