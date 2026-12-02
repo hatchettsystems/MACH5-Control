@@ -43,7 +43,12 @@ Open: how input shaping on the host interacts with entry/exit speeds and the S-c
 |---|---|---|
 | Clock agreement between any two motion modules, during a print | **≤ 10 µs** | At 500 mm/s a 10 µs error is about 5 µm of position difference, well below print resolution (S2). Chosen by Jonathan. |
 | Brief vs confirmed link loss threshold | *Open* | See the link-failure rule above. |
-| Host-to-module command latency | *Open* | |
-| Move queue depth (how far ahead the host sends) | *Open* | |
+| Pause/cancel: command to deceleration start on every module | **≤ 20 ms** | Pause should respond as fast as an e-stop (Jonathan). Physically the carriage still decelerates within its jerk and acceleration limits. |
+| Move queue depth (how far ahead the host keeps each module) | **~200 ms** | Rides through short network hiccups. Pause no longer waits for the queue, since it flushes it. |
 
-Open for this layer (interview continues): queue depth; how arcs, pressure advance and input shaping combine with the S-curve; the open timing rows above.
+### Pause, cancel and emergency stop
+
+- **Pause/cancel:** A broadcast **stop command** flushes every module's queue. All modules decelerate together along the same path at a shared stop time. The host remembers where every axis stopped, so **resume continues exactly from the stopped point**. Klipper's multi-second pause latency is not acceptable.
+- **Emergency stop:** Separate from pause. Immediate, with no planned deceleration. What it does to motors and heaters follows the tiered fault response (inventory Area 7 review).
+
+Open for this layer (interview continues): the brief vs confirmed link-loss threshold; how input shaping on the host interacts with entry/exit speeds; the module interface for arc moves; how the host and modules agree on one definition of the planner.
