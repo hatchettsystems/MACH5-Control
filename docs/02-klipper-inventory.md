@@ -122,4 +122,4 @@ Jonathan's stated preference: **CAN FD between all modules**. Per the phase rule
 | Clock synchronization between boards | **Redesign** | A **module protocol that synchronizes clocks** for time-sensitive modules, e.g. motion boards. | P2, S2 |
 | Stepper driver configuration and diagnostics | **Port** | Set and read driver current, microsteps, stall and error status. | S1, Audience |
 | Closed-loop and FOC motor control | **New** | Servo-style motors with feedback, alongside open-loop steppers. Which is the default is for Phase 3. | P2, S2 |
-| Support for many third-party boards | *Pending* | You selected it. Needs a clarification (below). | S9 |
+| Support for many third-party boards (Klipper runs a long tail of boards as they are) | **Redesign** | MACH5 is **ported to the microcontroller family used by popular existing controller boards** (examples named by Jonathan: MKS Monster 8, Octopus 1.1; examples only, not decisions). Those boards lack what the module network needs, so a **Hatchett-made companion module** is added to them. Jonathan will design that module hardware. Arbitrary unmodified boards are not supported. | S9, third-party printers |
