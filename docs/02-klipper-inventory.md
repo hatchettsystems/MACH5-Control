@@ -181,7 +181,7 @@ These Klipper features didn't come up in the interview. Each default is my propo
 | Motor idle timeout, stepper enable/disable | **Redesign** (reviewed) | Users shouldn't move axes by hand while the machine is powered. Instead of releasing motors when idle, MACH5 **holds position at a configured level after a print finishes**, which prevents gantry droop (e.g. flying gantries). Matters most on open-loop motors. Hold level is configurable (per axis is for Phase 3). Explicit enable/disable commands remain. | S1, P2 |
 | Position limits and move bounds checking | **Port** (reviewed) | Prevents crashes. | S1 |
 | Shutdown and emergency-stop semantics (what happens on a fault) | **Redesign** (reviewed) | **Tiered response.** Serious faults (thermal runaway, driver fault) put the machine in a safe state with everything shut down. Minor faults (filament runout, fan failure) pause the print and alert the user. Which fault falls in which tier, and recovery without a full restart, are for Phase 3. | S1 |
-| Standard offsets and overrides (`G92`, `M220`, `M221`, `M105` and similar) | **Port** | Standard G-code from slicers. | C4 |
+| Standard offsets and overrides (`G92`, `M220`, `M221`, `M105` and similar) | **Port** (reviewed) | Standard G-code from slicers. | C4 |
 | Messages and prompts to the user (`RESPOND`-style) | **Port** | Needed by macros to show messages on the HMI and desktop tool. | G3, U1, U2 |
 | Character LCD and hardware display drivers (`display`) | **Drop** | Replaced by the on-machine HMI. | U1 |
 | Stored-file printing and file management | **Port** | Part of print selection on the HMI. | U1, S10 |
