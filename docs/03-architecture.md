@@ -141,3 +141,11 @@ Not selected: a code printed on the machine, and a physical button press.
 - Open: what "idle" means for a queued job; how the new config reaches module-side limits (Layer 4); what happens if a config is valid but the machine can't reach its modules.
 - **Calibration results live inside the config file** (bed mesh, offsets, heater models, tuning), as Klipper does (Jonathan's choice). Machine-written and hand-written settings share one file.
 - **Conflict risk:** the desktop tool downloads the config, the user edits it, and the machine may write new calibration results in the meantime. Saving the stale copy back could overwrite them. **Rule:** the machine **rejects a save if the config changed since it was downloaded**. The tool re-downloads, shows what changed, and the user merges or confirms (Jonathan's choice).
+
+## Layer 1 — Management interfaces
+
+### On-machine HMI (U1)
+
+- **The HMI uses a local interface with direct access to the host**, separate from the network API (Jonathan's choice). It works even if the network service is down, which suits no-network operation (U1) and USB-only machines.
+- **Cost:** two interfaces to keep in sync (the HMI's local interface and the network API). Both must offer the same capabilities where it matters, such as print control, files, messages and popups.
+- Open: how drift between the two is prevented (e.g. both generated from one definition of operations); how the HMI shows the Phase 2 message classes (Notify, Warn, Error, Popup); the HMI's own timing needs (screen update rates).
