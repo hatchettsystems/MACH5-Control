@@ -1,6 +1,6 @@
 # 01 — Goals
 
-Status: **DRAFT — awaiting sign-off by Jonathan**
+Status: **SIGNED OFF by Jonathan — Phase 1 complete.** Open item carried forward: license text (ADR 0001, awaiting counsel).
 
 ## Purpose
 
