@@ -23,6 +23,7 @@ Option 3. Modules plan their own moves and are clock-synchronized. (Chosen by Jo
 - Bus traffic stays low, and motion timing doesn't depend on network latency during a move.
 - Each motion module needs the part of the **axis description** (Area 1) that covers its own axes: kinematics, limits and jerk.
 - Planning logic exists on the modules as well as on the host. Planner behavior must be identical across modules, so one definition is shared across all of them. Needs confirming in Phase 3.
-- Look-ahead across moves, corner blending and coordination between axes on different modules need explicit rules (open in Phase 3).
+- **Look-ahead is on the host.** Each move is sent with entry and exit speeds, so modules never disagree on corner speeds. A module that runs out of queued moves decelerates safely to a stop by itself.
+- Coordination between axes on different modules still needs explicit rules (open in Phase 3).
 - Reliability: a module must reach a safe state on its own if the network or host fails mid-move (open in Phase 3).
 - Clock sync accuracy becomes a measurable requirement (timing budget, Phase 3).

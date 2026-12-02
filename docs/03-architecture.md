@@ -22,4 +22,7 @@ Interviewed bottom-up, because motion timing sets the budgets for everything abo
 - **Modules are clock-synchronized**, so separate modules driving coordinated axes stay aligned. (Inventory Area 6: module protocol with clock sync.)
 - Decision recorded in `docs/decisions/0002-distributed-motion-planning.md`.
 
-Open for this layer (interview continues): what the host sends and how far ahead; who does look-ahead and corner blending across moves; how coordinated axes on different modules are kept consistent; timing budgets; fault behavior.
+- **The host does look-ahead.** It sees the whole queue and all axes, and decides corner speeds. Each move is sent with **entry and exit speeds**, and the module plans the S-curve between them within its limits. Modules on different axes therefore never disagree on corner speeds. (Recommended by Claude, confirmed by Jonathan.)
+- **Starvation rule:** if a module's move queue runs dry, it **decelerates safely to a stop on its own** without waiting for the host.
+
+Open for this layer (interview continues): how far ahead the host sends moves (queue depth); how arcs, pressure advance and input shaping combine with the S-curve; timing budgets (clock-sync accuracy, command latency); what a module does when the network or host fails mid-move.
