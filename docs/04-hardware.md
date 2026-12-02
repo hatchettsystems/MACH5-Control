@@ -164,3 +164,27 @@ Where **D** differs from Phase 3's wording: the "compact trajectory segments" be
 1. Benchmark plan: clock sync across two real modules (hardware timestamps), bus load at the real bit rate, interpolation error at full speed, step-rate limits on a legacy board.
 2. Define the setpoint batch format and the module capability declaration (a Phase 3 interfaces item, now with hardware input).
 3. Confirm FDCAN instance count, timestamp time-base sharing and message-RAM partitioning on the H723.
+
+## Host chip: change of direction (Jonathan: P4 not in stock)
+
+Jonathan reports the ESP32-P4 and most ESP32 parts are not in stock anywhere (not verified by Claude). He asked whether STM32 can be the host and whether the H7 can handle a lot of work.
+
+**Claude's assessment (chip facts are from memory and must be verified against datasheets).**
+
+| Point | Finding |
+|---|---|
+| Package | The STM32H723ZET6 is, I believe, a 144-pin LQFP: no BGA, suited to a first board. |
+| CAN FD | Built in (3 lines per Jonathan, unverified), so the P4's CAN FD gap disappears. |
+| Compute | Double-precision FPU and a fast Cortex-M7. Under option D the motion load is a few percent of one core. Pre-processing a 100 MB file is in the same ballpark as the P4, so background planning still matters. |
+| **USB drive speed** | Full-speed USB is about 1 MB/s, so a 100 MB read would take about 100 s. High speed needs an external ULPI PHY on the H723 (I believe). **This must be solved**: add the PHY, or choose a part with a built-in high-speed PHY. |
+| RAM | About 564 KB internal on the H723. A colour HMI, plugin runtime and job buffers need an external SDRAM or PSRAM chip (a simple 16-bit bus, no DDR). |
+| Wi-Fi | None built in. Ethernet is built in (add a PHY). Wi-Fi becomes an optional module on the AP module's connector (Claude's default assumption, not Jonathan's decision). |
+| Rust | STM32 Rust support is, I believe, mature (relevant to the parked "Rust wherever possible" idea). Verify for the H723. |
+| Supply | STM32 had shortages in 2021–23. Check stock and alternates for the exact part. |
+
+**Proposal (provisional): two STM32s on the AP module.**
+- **Host:** an H7-class chip with external SDRAM, USB high speed and Ethernet. It runs geometry, the UI, the API and plugins.
+- **Bridge:** a separate chip (the H723 Jonathan proposed, or a smaller part) for the setpoint feed, clock sync, CAN FD and stop behavior. Reason: plugins share the host's environment and can crash it (Phase 3), so keeping the bridge separate means timing and stop behaviour survive a host crash and plugin jitter can't hurt the 10 µs sync.
+- **Linux fallback:** stays in ST's family (the STM32MP line), using the same AP module connector.
+
+Open: pick the host part (check high-speed USB, RAM and supply); confirm the bridge part; confirm Ethernet-only plus an optional Wi-Fi module.
