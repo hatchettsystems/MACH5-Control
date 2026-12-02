@@ -211,3 +211,20 @@ Open: pick the host part (check high-speed USB, RAM and supply); confirm the bri
 - H723 package options: FMC, display, USB; which LQFP or BGA variant, and what is in stock with alternates.
 - Time to plan a dense file as it prints (does planning keep ahead of the machine).
 - Everything in the earlier verification list (hardware timestamps, CAN FD bit rate, interpolation error).
+
+## Network side: Wi-Fi (Jonathan: native Wi-Fi is more useful than Ethernet)
+
+**Direction (provisional): a pre-certified Wi-Fi coprocessor module on the AP module.** Ethernet becomes optional (the MAC is on the host chip; the PHY is only populated if wanted). Reasons: Wi-Fi is the more useful connection for a printer; a module spares radio certification (the antenna is a separate design item); it also avoids the ESP shortage.
+
+| Candidate | Interface | Notes (from web results; verify) |
+|---|---|---|
+| **ST67W611M1** (ST) | SPI, up to 18 Mbps | Wi-Fi 6 and Bluetooth LE coprocessor, pre-certified, ST driver software for STM32, 10-year longevity program. **Dual-band not confirmed.** |
+| Silicon Labs WFM200S | SDIO or SPI | Pre-certified (FCC, IC, CE, Japan). **2.4 GHz only.** |
+| Infineon / Murata modules | Not researched | A follow-up search is needed to compare. |
+
+**Open questions:**
+- Dual-band? A farm of 50 printers on 2.4 GHz may congest.
+- Where do TLS and the network stack run (module or host)? This sets host load and whether the module's firmware update joins the S7 update path.
+- Stock and alternates for each candidate.
+- Antenna type and placement on the machine (a metal enclosure hurts range).
+- Throughput is expected to be enough: even ~8–10 Mbit/s uploads a 100 MB job in about 90 s, and Wi-Fi is not on the real-time motion path.
