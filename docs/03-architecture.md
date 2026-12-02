@@ -82,3 +82,9 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 
 - **Any driver stall or fault during a print is a serious fault**: everything shuts down and the user sees a detailed Error message with restart and shutdown options (Jonathan's choice). Because the host computes stop positions rather than reading them back, driver stall and fault detection on the module is the **step-loss safeguard** (resolves the Layer 4 trade-off).
 - Open: whether sensorless homing stalls (expected, during homing) are excluded from this rule; closed-loop modules' tracking-error threshold.
+
+### Probes and accelerometers
+
+- **Timestamped streams over the module network.** Probe and accelerometer modules send readings stamped with the shared clock (≤ 10 µs agreement). The host matches readings to motion by time. No dedicated trigger line (Jonathan's choice; consistent with the parked "talks to host over bus" idea).
+- Consequence: a probe touch is found by the host from the stream, so the stop on contact depends on host reaction time plus the stop trajectory (pause/stop path, ≤ 20 ms). The probing speed must be chosen with that in mind.
+- Open: how a module itself can trigger an immediate stop on probe contact without waiting for the host (a module-side rule, if needed for probing accuracy); stream rates and bandwidth.
