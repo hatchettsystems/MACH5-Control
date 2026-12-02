@@ -100,3 +100,9 @@ The same connector lets a Linux-capable module replace it later if the benchmark
 ## Reference: Bambu Lab (from web results, partly unconfirmed)
 
 - Bambu splits an AP board (compute, Wi-Fi) from an MC board (motion) and a toolhead board. The P1/A1 line's AP board uses an ESP32-S3, which is why the P1S has no USB host. A spec sheet for another model lists a quad A7 application processor (probably X1; unconfirmed). Chip names for the motion side weren't confirmed. This shows both host classes ship at scale.
+
+## Note: why the host looks overloaded (Claude's analysis, for Jonathan's decision)
+
+The ~35 s estimate comes from the Phase 3 choice to **plan the whole job before the print starts**. Planning at the pace of the print needs only a few percent of the host, because a 100 MB print takes hours. Bambu's host-side split isn't confirmed by the sources found; our host also owns all planning (Phase 3), so it does the motion controller's planning job as well.
+
+**Option (not applied):** start printing once the first few seconds are planned and keep planning ahead in the background with a read-ahead buffer. This keeps the drive-starvation protection, removes the start delay, and needs no tool offload. It would change the Phase 3 line "pre-process the whole job before starting", which Jonathan has signed off, so it needs his approval. A tool-side pre-plan remains a later optimisation for fleets.
