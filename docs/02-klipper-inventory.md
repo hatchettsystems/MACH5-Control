@@ -32,3 +32,14 @@ Every row traces to a goal in `docs/01-goals.md` (P1–P4, S1–S10, C1–C5, G1
 | Look-ahead across queued moves | **Port** (capability) | Still needed so moves blend without stopping at every corner. How it works is for Phase 3. | P2, S2 |
 | `max_velocity`, `max_accel`, separate Z limits | **Port** | Remain user-facing limits. A jerk limit is added. | P2, S2 |
 | Changing limits during a print (`M204` accel, `SET_VELOCITY_LIMIT`) | **Port** (`M204`/`M205`-style standard G-code), **Drop** (`SET_VELOCITY_LIMIT`) | Slicers emit standard commands, and Klipper-specific commands are outside C4. | C4 |
+
+## Area 2 — Heaters, fans and temperature sensing
+
+### Heater control
+
+| Klipper feature | Class | Reason | Goal |
+|---|---|---|---|
+| PID control with auto-tune | **Port** | Kept for legacy hardware that can't measure heater power. | S9, third-party printers |
+| Model Predictive Control (MPC) | **Redesign** | New hardware gets **model-based control with automatic identification**: the system measures the heater's current draw against temperature up to a set point to get the heater curve, and finds the thermal mass of the heated object in the same run. It then accounts for energy leaving as filament flows (mainly extruders). Requires measured heater current/power on new hardware; this becomes a requirement for Phases 3 and 4. | S1, S2, S3 |
+| Thermal runaway and heater verification (`verify_heater`, max power, min/max temp) | **Port** | Safety. Follows from reliability being the top priority. | S1 |
+| Extruder, bed and generic heaters (chamber, etc.) | **Port** | Same control methods apply to all heaters. | Audience |
