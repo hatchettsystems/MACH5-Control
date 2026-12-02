@@ -30,7 +30,13 @@ The sections below are the working history. This block is the state of the decis
 | Bus | CAN FD, 1 / 5 Mbit/s, two buses for a machine with more than ~6 motors | Claude estimate |
 | Axis modules | APEX FOC (Jonathan states it can handle the CAN load; to be confirmed in the prototype) | Jonathan |
 | Stop | Hardware stop line, fail-safe, plus the network stop message | Phase 3 |
-| Legacy boards | Companion firmware port | Phase 2 |
+| Legacy boards | Companion firmware port; the only user of compressed steps | Phase 2 |
+
+**Revision after sign-off (Jonathan): one FOC module per motor.** Every motor runs on its own small FOC board (APEX FOC class). Several cheap, small, replaceable boards instead of a few multi-motor boards.
+- **Consequences:** the 11-motor traffic estimate already assumed this (11 modules, broadcast setpoints, per-module status), so it stands. The machine has about 15-20 CAN nodes (11 axes plus heater, toolhead, probe, accelerometer). Independent Z motors give gantry leveling and per-motor tuning with no extra mechanism.
+- **Step/dir and compressed steps (option B)** are now only for third-party and legacy boards through the companion module (S9), not for MACH5's own hardware. Multi-motor modules remain possible through the capability declaration, but are not the default.
+- **Becomes more important:** firmware update fan-out for ~15-20 nodes (S7, staged rollout), automatic node discovery and axis assignment (zero manual config for Hatchett machines), per-board 24 V distribution and protection, stop-line wiring to every board, and CAN FD wiring at 5 Mbit/s (trunk with short drops; maximum drop length and node count to be verified in the prototype).
+- **Cost and failure view:** one board failing takes one axis, and it is a cheap swap; but more connectors means more places to fail. Connector choice matters for S1.
 
 **Not changed by the host decision:** Phase 3 stays as signed off. C1 was reworded in `docs/01-goals.md` to allow an integrated, MACH5-managed compute module.
 
@@ -570,3 +576,5 @@ These are verification and prototype items, not new decisions:
 7. Connector family, cable length and termination at 5 Mbit/s.
 8. Supply and second-source plan for the Pi.
 9. Interpolation error of position+velocity setpoints at 1 kHz (Phase 5 may fix by sending acceleration).
+10. CAN FD at 5 Mbit/s with ~15-20 nodes: maximum trunk length, drop length and termination; one-board-per-motor wiring harness design.
+11. Per-board power distribution, fusing and stop-line wiring for ~11 axis boards.
