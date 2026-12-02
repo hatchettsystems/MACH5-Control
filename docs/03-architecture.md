@@ -155,3 +155,11 @@ Not selected: a code printed on the machine, and a physical button press.
 - Plugins can add custom UI to **all three surfaces**: the desktop tool (U2), the on-machine HMI (U1), and the mobile app (U3, later).
 - Consequence: the toolkit needs a **UI description that all three can render**, not code tied to one surface. A plugin's UI can't depend on a browser (the machine serves none) or on one operating system.
 - Open: how a plugin's UI reaches the desktop tool and phone (shipped with the machine, installed separately, or both); whether plugin UI on the HMI can block or slow core screens; how UI built for a big screen adapts to the HMI and phone.
+
+### Desktop tool (U2)
+
+#### Firmware updates
+
+- **The tool pushes the update package to each machine; the machine stages it, then switches** (Jonathan's choice). The machine stores the package on its USB drive, checks it, updates the host and modules, and **switches over only if every step passes**. Any failure rolls the machine back on its own (S7). A protected base bootloader layer remains as the last resort (Phase 2, Area 8).
+- Budget: 50 printers updated in ≤ 30 minutes (S7). Updates run in parallel across the fleet, so the tool-to-machine transfer and each machine's staging time set the limit.
+- Open: what is updated "targeted" versus whole (the parked idea of flashing only the parts that changed); whether an update can start while a print is running (assumed no); update order for modules within one machine; fleet-level controls (stop on first failure, staged rollout).
