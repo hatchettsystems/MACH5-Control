@@ -330,3 +330,31 @@ CPU is not a concern: four A53 cores at 1.5 GHz exceed the entry-level core size
 5. Certification: product-level EMC testing at least; the radio's certification scope is unknown.
 
 **Suggestion:** prototype on the Zero 2W now (cheap, fast); treat the production choice separately. Compute-module versions from the same vendors (Orange Pi CM, Radxa CM lines; not researched) may fit better at similar cost.
+
+### Jonathan: prefers more MCUs to achieve the same results (ESP-WROOM-32 dev boards are cheap)
+
+**ESP-WROOM-32 against the requirements (web results plus Claude's knowledge):**
+- **Dual-band Wi-Fi: fails** (2.4 GHz only; confirmed).
+- **CAN FD (C6): probably fails** (the chip's TWAI controller is CAN 2.0; not confirmed by the search).
+- **USB host for the drive: probably fails** (no native USB on the original ESP32; not confirmed by the search).
+- **Status:** the datasheet listing marks the WROOM-32 **Not Recommended For New Designs**.
+- Dev boards from Amazon can be counterfeit or inconsistent; not a production supply. Suited to prototyping and non-core pieces such as the parked **wireless accelerometer module** (2.4 GHz is enough).
+
+**ESP32-C5 (found while checking):** dual-band Wi-Fi 6 plus BLE, in mass production since about April 2025; its module datasheets list a **CAN FD controller** (verify in the driver docs). Single-core, no confirmed USB host, so not a host. Sourcing was reported as requiring Espressif sales; stock not confirmed. A candidate for the network/Wi-Fi role.
+
+**All-MCU architecture (Claude's proposal):**
+
+| Role | MCU | Notes |
+|---|---|---|
+| Host | STM32H7-class with external RAM | Geometry, look-ahead, API, plugins |
+| Bridge | STM32H723 | CAN FD timing, setpoints, stops |
+| Wi-Fi | ESP32-C5 or Murata Type 2GF | Dual-band |
+| HMI | Small display module | Renders the declarative UI |
+
+**What the all-MCU design requires (Jonathan's approval pending; both change signed-off decisions):**
+1. **Plan the job as it prints**, replacing "pre-process the whole job before starting" (Phase 3). This is what makes full-speed USB, internal RAM and an H7-class host sufficient.
+2. **Plugins are scripts in a sandbox**, not native code. (Mod-style access through the toolkit is retained.)
+
+**Tradeoff:** more MCUs means more firmware images to update (S7), more links to design and more integration work. A Linux board has fewer chips but more software to keep reliable. The all-MCU design fits the stated priorities (reliability first) if both changes above are accepted.
+
+**Status:** both the Linux-compute-module route and the all-MCU route remain open until Jonathan decides.
