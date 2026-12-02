@@ -52,3 +52,12 @@ Every row traces to a goal in `docs/01-goals.md` (P1–P4, S1–S10, C1–C5, G1
 | Platinum RTDs (PT100/PT1000) | **Port** | Accuracy for high-temperature hotends. | Audience, S2 |
 | Thermocouples | **Port** | High-temperature materials. | Third-party printers |
 | Digital/IC sensors; host/board temperature sensors | **Port** | Needed for fan control and protection. | S1, third-party printers |
+
+### Fans
+
+| Klipper feature | Class | Reason | Goal |
+|---|---|---|---|
+| Part cooling fans with PWM, multiple fans (`M106`/`M107`, `fan_generic`) | **Port** | Standard G-code. | C4 |
+| Heater-linked fans (`heater_fan`) | **Port** | Hotend cooling must be automatic. | S1, S3 |
+| Temperature-controlled fans (`temperature_fan`, `controller_fan`) | **Port** | Chamber and electronics cooling. | S1 |
+| Tachometer feedback and stall detection | **Port** | Fan failure is a reliability risk. The reaction to a failed fan (alert, pause, heaters off) needs a decision in Phase 3. | S1 |
