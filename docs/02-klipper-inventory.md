@@ -182,7 +182,7 @@ These Klipper features didn't come up in the interview. Each default is my propo
 | Position limits and move bounds checking | **Port** (reviewed) | Prevents crashes. | S1 |
 | Shutdown and emergency-stop semantics (what happens on a fault) | **Redesign** (reviewed) | **Tiered response.** Serious faults (thermal runaway, driver fault) put the machine in a safe state with everything shut down. Minor faults (filament runout, fan failure) pause the print and alert the user. Which fault falls in which tier, and recovery without a full restart, are for Phase 3. | S1 |
 | Standard offsets and overrides (`G92`, `M220`, `M221`, `M105` and similar) | **Port** (reviewed) | Standard G-code from slicers. | C4 |
-| Messages and prompts to the user (`RESPOND`-style) | **Port** | Needed by macros to show messages on the HMI and desktop tool. | G3, U1, U2 |
+| Messages and prompts to the user (`RESPOND`-style) | **Redesign** (reviewed) | Four message classes, available to macros, plugins and the system: **Notify** goes to system notifications. **Warn** shows a closable warning banner on screen and appears highlighted orange in the console. **Error** triggers shutdown and is shown in red with **restart and shutdown options and a detailed explanation of what went wrong** (Klipper's error handling is poor). **Popup** shows a popup window the user interacts with, and must be set up through the popup command. | S1, G3, U1, U2 |
 | Character LCD and hardware display drivers (`display`) | **Drop** | Replaced by the on-machine HMI. | U1 |
 | Stored-file printing and file management | **Port** | Part of print selection on the HMI. | U1, S10 |
 | Board flashing tools | **Redesign** | Replaced by the firmware update path with rollback. | S7 |
