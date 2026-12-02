@@ -103,3 +103,11 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 - **The host pre-processes the whole job before the print starts** (Jonathan's choice). The file is converted into planned moves up front, so a slow or failing drive can't starve the planner during the print. Cost: a start delay for large files, and space for the result.
 - **Run-time changes use a rolling re-plan** (Jonathan's choice). The host keeps a planned window ahead of the machine (a few seconds). Speed and flow overrides (`M220`/`M221`), exclude object, macros that read machine state, and plugins cause a **re-plan from the end of what's already queued**, using the pre-processed path as the source. A change takes effect after the ~200 ms queue. Pause is still instant, through the stop trajectory.
 - Open: the size of the rolling window; where the pre-processed result is stored; how big a start delay is acceptable (a target, e.g. for a typical file); progress and estimate display while processing.
+
+## Layer 2 — API
+
+### Access control
+
+- **A single shared secret per machine** (Jonathan's choice). Anyone holding it can do everything: run prints, edit config, update firmware, install plugins. There are **no roles and no view-only access**.
+- Consequences: sharing a machine means sharing full control. Fleet use (S5–S7) means the desktop tool stores one secret per machine. Rotating a secret means re-entering it everywhere it is stored.
+- Open: how the secret is set at first setup without manual config (S3); whether it is needed on a local network only; what the API serves without it (e.g. nothing, or discovery for S6 adoption); transport protection of the secret.
