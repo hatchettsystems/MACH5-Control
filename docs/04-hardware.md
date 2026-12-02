@@ -402,3 +402,58 @@ The separate Wi-Fi chip (ESP32-C5 / Murata) is **no longer needed**: the Zero 2W
 8. **Longevity under heat.** Enclosure temperature near heaters.
 
 **Next:** record these as the Phase 4 open list, then continue with the remaining hardware (bridge detail, module hardware, connectors, power and safety).
+
+### Claude: motion bridge sizing (does it need an H723?)
+
+**Why the H723 was picked earlier:** 3 FDCAN, Ethernet, a large RAM, and the possibility of being the host. With the Pi as host, **Ethernet, big RAM and USB high-speed are no longer reasons**. What is left is CAN FD capacity, ISR headroom and timestamps.
+
+**Bridge workload (estimates, not benchmarked):**
+
+| Task | Load |
+|---|---|
+| Receive planned segments from the Pi (SPI or UART), ~200 ms queue | Kilobytes of RAM, low rate |
+| Evaluate segments into position+velocity setpoints, ~1 kHz × up to ~10 axes | ~10k evaluations/s; a few percent of a 170 MHz M4F core |
+| Emit timestamped setpoint batches, one frame per module per ms | ~1–3k CAN FD frames/s per bus |
+| Compressed steps for step/dir modules (only if done here, not on the Pi) | The one unknown; keep on the Pi if the bridge is tight |
+| Time master, clock sync messages | Light, but must be hardware-timestamped |
+| Relay discovery, telemetry, probe streams, firmware images host↔CAN | Moderate, bursty |
+| Host watchdog, stop line, pause fast-path | Tiny but safety-critical |
+
+Conclusion: the compute is modest. **A G4-class part (170 MHz, FPU) is probably enough.** The H723 is overkill for compute.
+
+**What could break a smaller part:**
+1. **FDCAN message RAM.** It is small on the G4 and shared between instances; the sources I found disagree on the size (about 0.8 KB to 3 KB, versus up to 10 KB addressable on other STM32 FDCAN parts). A 64-byte frame takes 18 words, so only a handful fit in hardware buffers. The ISR must drain the FIFO within one frame time (~100 µs at 5 Mbit/s). Checkable with a datasheet read and a bus stress test.
+2. **Bus count.** G473/G474 have 3 FDCAN; G431 has 1; G0B1 has 2. Peak bus load (≤50% steady) decides how many buses are needed, and how many modules per bus.
+3. **Timestamps.** The FDCAN peripheral has a timestamp counter; whether it gives the ≤10 µs sync accuracy we need, and how to share a time base across buses, is unverified.
+4. **Flash/RAM for the bootloader, firmware image relay, and dual-image safety.**
+
+**Recommendation:**
+- **Prototype on an H723 Nucleo** (everything fits, no surprises) with the firmware written for portability.
+- **Target production on an STM32G474** (or G473) if the stress test passes: ~half the cost (estimate), the same family as the FOC modules (one toolchain, one bootloader, fewer image types for S7).
+- **Do not go below G4** (no M0+ parts: FPU and CAN FD buses matter).
+- **Pass/fail test:** sustained 3-bus load with maximum telemetry and probe streams, measure worst-case ISR latency, dropped frames, timestamp jitter. Defined in the benchmark plan below.
+
+### Claude: defaults for the remaining Phase 4 items (Jonathan: go with recommendations)
+
+Revised by the Pi-host decision; all unverified until a prototype exists.
+
+| Item | Default |
+|---|---|
+| Host↔bridge link | **SPI**, Pi as master, plus a bridge→Pi interrupt line and a heartbeat in both directions. UART/USB only for debug. |
+| Bridge failure on host loss | Bridge keeps time and runs the controlled stop itself (50 ms confirmed link loss, ~2 s heater timeout on modules). |
+| CAN FD bus | 1 Mbit/s arbitration, ~5 Mbit/s data phase (design target); 120 Ω termination at both ends; twisted pair. Confirm the rate with the bus budget and cable length. |
+| Module hardware | Standard module = STM32G4 (G431 for single-motor FOC; G474 for multi-axis/heater). Heater current sense on the module. Stepper driver module for legacy motors. |
+| Legacy boards (Octopus, MKS Monster 8) | Companion firmware port first (Katapult-style bootloader plus STLink), accepts compressed steps. |
+| Connectors | One locking 4-pin (CAN H/L, 24 V, GND) trunk for modules; a separate dedicated **stop line** pair. Pick a connector family in the prototype stage (not decided here). |
+| Stop line | Fail-safe: normally held high; any module or the bridge pulling it low cuts heaters and motors in hardware. Active-low, pulled up, wired-AND. |
+| Power | 24 V main; module-local regulation; Pi fed by a dedicated 5 V buck with a power-good line and a shutdown request line to the bridge. Power loss = lost print (decided); Pi filesystem protection by read-only root. |
+| USB storage module | **Dropped**: the Pi's SD slot and USB port cover it. |
+| Time/clock | Bridge is the single time master; modules disciplined by sync frames with hardware timestamps. |
+| Setpoint batch format | Defined in Phase 5 (software). Hardware assumes a ≤64-byte frame, ~1 kHz per module. |
+| Module capability declaration | Each module declares: axis count, setpoint vs step/dir, max rate, limits, sensors. Phase 5. |
+
+**Benchmark/prototype plan (to produce the numbers above):**
+1. H723 Nucleo as bridge + Orange Pi Zero 2W as host over SPI.
+2. Two G4 modules (one FOC axis, one heater) on a CAN FD bus.
+3. Measure: sync jitter, worst-case ISR latency, dropped frames at peak load, SPI queue depth, Pi planning load at 3,000 segments/s, Pi RAM with an example plugin.
+4. Repeat the bridge test on a G474 to decide the production part.
