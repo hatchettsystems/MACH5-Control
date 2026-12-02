@@ -43,3 +43,12 @@ Every row traces to a goal in `docs/01-goals.md` (P1–P4, S1–S10, C1–C5, G1
 | Model Predictive Control (MPC) | **Redesign** | New hardware gets **model-based control with automatic identification**: the system measures the heater's current draw against temperature up to a set point to get the heater curve, and finds the thermal mass of the heated object in the same run. It then accounts for energy leaving as filament flows (mainly extruders). Requires measured heater current/power on new hardware; this becomes a requirement for Phases 3 and 4. | S1, S2, S3 |
 | Thermal runaway and heater verification (`verify_heater`, max power, min/max temp) | **Port** | Safety. Follows from reliability being the top priority. | S1 |
 | Extruder, bed and generic heaters (chamber, etc.) | **Port** | Same control methods apply to all heaters. | Audience |
+
+### Temperature sensors
+
+| Klipper feature | Class | Reason | Goal |
+|---|---|---|---|
+| Thermistors (NTC) | **Port** | Most common hobbyist hardware. | Audience |
+| Platinum RTDs (PT100/PT1000) | **Port** | Accuracy for high-temperature hotends. | Audience, S2 |
+| Thermocouples | **Port** | High-temperature materials. | Third-party printers |
+| Digital/IC sensors; host/board temperature sensors | **Port** | Needed for fan control and protection. | S1, third-party printers |
