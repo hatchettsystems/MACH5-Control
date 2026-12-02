@@ -58,6 +58,9 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 - **Stopping on the path:** With every trajectory segment, the **host also sends a precomputed stop trajectory** that is always valid. On a stop command, each module switches to its stop trajectory, so all axes decelerate together along the path with no re-planning inside the 20 ms budget. Modules stay pure executors (Jonathan's choice). Cost: bus traffic roughly doubles, which Phase 3's bandwidth budget must cover.
 - **Stopped position:** The host **computes the stop point from the stop trajectory** and the stop time. No position reporting is needed for resume (Jonathan's choice). Trade-off: a missed step or tracking lag in a module isn't seen by the host at that point. This is covered by whatever step-loss detection a module has (Layer 5 interview).
 - **Emergency stop:** Separate from pause. Immediate, with no planned deceleration. What it does to motors and heaters follows the tiered fault response (inventory Area 7 review).
+  - **Two paths:** a highest-priority **network broadcast**, plus an **independent hardware stop line** shared by all modules so they all see it at the same time. The line is a simple level (high or low means stop).
+  - **Not every module supports the line** (a hardware limit, e.g. third-party boards with a companion module). Modules without it rely on the network broadcast and the 50 ms confirmed-link-loss rule.
+  - Open: who may assert the line, and whether a broken or unplugged line counts as stop (fail-safe).
 
 ### Open for this layer
 
