@@ -172,9 +172,9 @@ Open for Phase 3: whether the shell-command escape hatch (Klipper's `gcode_shell
 | Notifications and alerts | **Port** (capability) | Print finished, errors, runout and so on, delivered to the desktop tool and mobile app. With no Hatchett cloud (non-goal), delivery paths need a Phase 3 decision. | S1, U2, U3 |
 | Plugin / extension system (Klipper extras) | **Redesign** | Works like a **game with good mod support**: Hatchett provides a **toolkit** and third parties build what they like with it, including **code execution and custom UI elements**, on both the machine and the desktop tool. It is the user's machine and responsibility. MACH5 runs sanity checks on what a plugin asks for, but isn't responsible for the outcome. Not Klippy-extras compatible (a non-goal). Notes: (1) S1 is measured with no third-party plugins installed (confirmed by Jonathan; S1 in the goals doc is updated to say so). (2) How plugins interact with the copyleft clause is open question 4 in ADR 0001. (3) Where plugin code runs, and how the toolkit is exposed, is for Phase 3. | P4, G3, S1 |
 
-## Not discussed: proposed defaults (NOT yet reviewed by Jonathan)
+## Not discussed in the interview: defaults (now reviewed by Jonathan)
 
-These Klipper features didn't come up in the interview. Each default is my proposal and needs your review.
+These Klipper features didn't come up in the area interviews. Jonathan reviewed each one afterwards; changes are marked "reviewed".
 
 | Klipper feature | Proposed class | Reason | Goal |
 |---|---|---|---|
@@ -187,4 +187,4 @@ These Klipper features didn't come up in the interview. Each default is my propo
 | Stored-file printing and file management | **Redesign** (reviewed) | Machines need **cheap onboard storage; USB drives are the plan.** This also enables fully air-gapped, networkless operation. The drive **auto-mounts**, and **safe dismount is readily accessible** on the HMI. Jonathan may make a hardware module for it (Phase 4). The desktop tool also **uploads files over the network onto the USB drive**, and the HMI prints from there; this supports the job queue. | U1, S10, C2 |
 | Board flashing tools | **Redesign** (reviewed) | Replaced by the managed firmware update path with automatic rollback (S7). Recovery: a **protected base bootloader layer** (Jonathan's example: Katapult-style) that updates can't overwrite, plus **protection against flashing to a wrong address**. A truly bricked module needs an external programmer (e.g. ST-Link) as the last resort. | S1, S7 |
 | Laser / spindle PWM tooling | **Drop** (reviewed) | Non-FDM is a non-goal. | Non-goals |
-| Custom ADC sensors, angle sensors and other uncommon sensor modules | **Defer** | Long tail. Revisit based on user demand. | — |
+| Custom ADC sensors, angle sensors and other uncommon sensor modules | **Port** (user-defined thermistors, reviewed); **Defer** (the rest) | Users can **define custom thermistors** as in Klipper, and plugins can too (Area 2 sensor types stay Port). Other uncommon sensor types are deferred, and the plugin toolkit is the way to add them meanwhile. | S9, G3 |
