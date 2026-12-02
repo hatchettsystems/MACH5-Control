@@ -77,3 +77,8 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 - **Heater link-loss timeout: ~2 s** (not the 50 ms motion rule). Heaters are slow, and a 2 s outage is safe given thermal inertia and the module's own over-temperature cutoff. After 2 s without the host, the module turns the heater off. A short glitch therefore doesn't ruin a print (S1).
 - **Sensor fault** (open, shorted or wildly out of range): the module turns that heater **off at once** and raises a **serious fault**, so the whole machine goes to its safe state like thermal runaway. Applies to every heater (Jonathan's choice).
 - Open: the control loop rate; how model-based identification (Area 2) is started and where its result is stored; 
+
+### Motor drivers
+
+- **Any driver stall or fault during a print is a serious fault**: everything shuts down and the user sees a detailed Error message with restart and shutdown options (Jonathan's choice). Because the host computes stop positions rather than reading them back, driver stall and fault detection on the module is the **step-loss safeguard** (resolves the Layer 4 trade-off).
+- Open: whether sensorless homing stalls (expected, during homing) are excluded from this rule; closed-loop modules' tracking-error threshold.
