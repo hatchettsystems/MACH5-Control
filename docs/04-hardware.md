@@ -287,3 +287,18 @@ Jonathan finds the STM32MP family interesting and is unsure whether the Linux/BG
 - The Linux route is **not the only way**; it is the way to get all of the above without compromise.
 
 **Way to reduce the risk (Claude's suggestion):** keep the AP module's standard connector (host class swappable) and **prototype the software on an ST evaluation board (an STM32MP13 or MP15 discovery board)** before committing to a custom BGA board. Run the benchmark list on real hardware first.
+
+### Jonathan's idea: use an off-the-shelf compute module/SBC on our board (route B)
+
+Jonathan: "take an off the shelf SBC and smash it into the board through its IO." This is the system-on-module route (route B above) approached from a new direction.
+
+**Claude's assessment**
+- **Prefer a compute-module form factor over a retail SBC.** A retail board on a 40-pin header is not built for printer vibration and wastes its side connectors. A compute module uses board-to-board connectors made for embedding.
+- **C1 and P1:** C1 reads "no SBC / no external Linux computer" and P1 is "no SBC, appliance feel". Jonathan already confirmed a module that is part of our mainboard is fine. A compute module permanently on our carrier fits; a user-swappable retail SBC would contradict C1 as written. **C1 has not been changed.** If adopted, suggested wording: "No user-managed SBC. A compute module may be a permanent part of the mainboard assembly, managed by MACH5."
+- **Benefits:** no BGA or DDR design by us; a simple carrier board (possibly four layers); fast prototype; the AP module connector keeps the host swappable; the H723 bridge stays separate so timing and stops don't depend on Linux.
+- **Families to compare (unverified, from memory):**
+  - Raspberry Pi Compute Module class: cheapest and biggest community; wireless variants reportedly include pre-certified dual-band Wi-Fi (which could replace the separate Murata module); Broadcom's proprietary documentation and bootloader; stock has swung.
+  - Industrial SoMs on STM32MP, NXP i.MX or similar (Phytec, Digi, Variscite, Toradex and others): long supply commitments and open documentation; higher unit cost (cost is the lowest priority).
+- **To verify:** stock, prices, longevity commitments, mainline Linux status, Wi-Fi certification scope, vibration rating of the connectors, and how the module talks to the bridge (link type is open).
+
+**Status:** working plan is the compute-module route unless Jonathan objects; C1 wording not yet changed.
