@@ -72,3 +72,12 @@ Every row traces to a goal in `docs/01-goals.md` (P1–P4, S1–S10, C1–C5, G1
 | Automatic Z home / Z offset | **Port** | No manual paper-test. Supports zero manual config. | S3 |
 | Gantry leveling (`z_tilt`, `quad_gantry_level`) | **Port** | Multi-motor Z leveling. | P2, S2, third-party printers |
 | Axis twist compensation, skew correction | **Port** | Corrects probe error from X-axis twist and frame skew. | P2, S2 |
+
+### Homing and probing methods
+
+| Klipper feature | Class | Reason | Goal |
+|---|---|---|---|
+| Mechanical and optical endstops | **Port** | Simplest, most common homing. | Audience, third-party printers |
+| Sensorless homing | **Port** | Stall-detection homing with no switch. | Third-party printers |
+| Contact probes (pins, docked/magnetic, strain-gauge nozzle probes) | **Port** | Common across hobbyist machines. | Audience, third-party printers |
+| Non-contact probes (inductive, eddy-current) | **Port** | Fast, accurate and supports automatic calibration. | S2, S3 |
