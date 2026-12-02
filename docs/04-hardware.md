@@ -188,3 +188,26 @@ Jonathan reports the ESP32-P4 and most ESP32 parts are not in stock anywhere (no
 - **Linux fallback:** stays in ST's family (the STM32MP line), using the same AP module connector.
 
 Open: pick the host part (check high-speed USB, RAM and supply); confirm the bridge part; confirm Ethernet-only plus an optional Wi-Fi module.
+
+## Ideal plan to make the STM32 host work (Claude's recommendation after checking sources)
+
+**New facts from web results (secondary sources; verify against ST datasheets):**
+- The H723's USB block has a full-speed PHY on chip. High-speed needs an **external ULPI PHY**, and ST community answers say LQFP packages may not expose the ULPI DIR and NXT pins, so the **H723ZET6 (LQFP144) may not be able to do high-speed USB at all**. An STM32H7S-family part is said (community statement) to have an integrated high-speed PHY.
+- The H723ZET6: LQFP144 (20x20), 512 KB flash, 564 KB RAM, 100 Mbit Ethernet, **3 FDCAN confirmed on ST's product page**. FMC (external RAM) and display-interface availability on that package are **not confirmed**.
+
+**Key insight:** The need for high-speed USB and lots of RAM comes only from the Phase 3 choice to read and plan the **whole 100 MB job before the print starts**. A 100 MB print lasts hours, so the average read rate is tens of KB/s, and even full-speed USB (about 1 MB/s) has about 30x headroom.
+
+**Plan:**
+1. **Plan the job as it prints** (the background-planning option noted earlier): start when the first moments are planned, with a read-ahead buffer. **This changes the signed-off Phase 3 line "pre-process the whole job before starting" and needs Jonathan's approval.**
+2. **The desktop tool does whole-file analysis at upload** (thumbnails, time estimate, validation), so the host only streams.
+3. **Bridge: STM32H723ZET6** (3 CAN FD lines confirmed). It needs no USB or large RAM.
+4. **Host: a second H7-class STM32** (possibly another H723, for one part and one toolchain), with Ethernet and **full-speed USB host** for the drive. Confirm the package variant has what we need.
+5. **HMI as its own module** with a small processor and display controller, rendering the declarative UI from Phase 3. The host then needs no display pins or framebuffer RAM.
+6. **Ethernet at launch**; Wi-Fi as an optional module on the AP connector (sidesteps the ESP shortage).
+7. **Linux fallback** in ST's family (STM32MP line) through the same AP module connector.
+
+### Verify before committing
+- Sustained full-speed USB read and write speeds with real drives; time to upload a 100 MB job over Ethernet to the drive.
+- H723 package options: FMC, display, USB; which LQFP or BGA variant, and what is in stock with alternates.
+- Time to plan a dense file as it prints (does planning keep ahead of the machine).
+- Everything in the earlier verification list (hardware timestamps, CAN FD bit rate, interpolation error).
