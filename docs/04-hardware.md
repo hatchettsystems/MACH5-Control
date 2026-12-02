@@ -42,9 +42,43 @@ Jonathan asked Claude to size the host and recommend. **All figures are first-pr
 
 Claude has not confirmed that any specific chip meets these needs (including CAN FD on the host side, display and USB support, and a hardware floating-point unit). That needs checking against datasheets when the part is chosen.
 
+## Host class: deliberation (Jonathan wants more before deciding)
+
+Jonathan's inputs: an Allwinner or Rockchip chip is appealing, but he is unsure about the complexity and cost, has never routed a BGA, and doesn't know how powerful a chip is needed. **Part-number facts below are from Claude's general knowledge and must be verified against datasheets before use.**
+
+### What the safety design already does
+
+The Phase 3 architecture puts safety on the modules (link-loss stops, heater protection, stop line). So the host class does **not** decide whether the machine is safe. It decides **reliability of uptime, boot time, cost and how hard the board is to build**.
+
+### Routes to a Linux-capable host
+
+| Route | What you design | Difficulty | Notes |
+|---|---|---|---|
+| **A. Microcontroller-class host** (RTOS) | Simple 4-layer board, no BGA needed for common parts | Lowest | Pre-processing time is the risk (~35 s estimated vs 30 s). |
+| **B. System-on-module (SoM) on our mainboard** | A carrier board with a connector or edge pads. The module holds the chip, RAM, storage and power parts. | Moderate. **No BGA or DDR routing by you.** | Costs more per unit and depends on the module vendor staying in supply. **Needs Jonathan to confirm this fits C1** (a module on our board, not an external SBC). |
+| **C. Chip with RAM inside the package** (some small Allwinner and Rockchip parts) | A 4-layer board with the chip, power parts and storage. The RAM is already in the package, so **no DDR routing**. | Moderate. Some of these come in leaded or QFN-style packages, which are easier than BGA (**verify per part**). | Limited RAM (tens to ~256 MB), and long-term supply and documentation vary. |
+| **D. Application processor with external DDR** (typical BGA) | BGA fanout, DDR length matching and impedance control, power sequencing, usually 6+ layers | **Highest** | The "never routed BGA" route. Doable, but a real learning project and a likely respin or two. |
+
+### How powerful a chip is needed?
+
+Estimate only. Pre-processing is the heaviest job. A single entry-level Cortex-A-class core around 1 GHz should be several times faster than a few-hundred-MHz microcontroller core, roughly **10 s instead of ~35 s** for the 100 MB case. So **one small, entry-level core with ~128–256 MB of RAM is plenty**. Dual-core or faster parts aren't needed for the planner. RAM matters more for plugins and the HMI than for pre-processing, which streams.
+
+### Costs of going Linux-capable (any route)
+
+- Needs a **read-only system image** and careful storage design to survive frequent unclean power-offs (power loss is a lost print, so it will happen).
+- **Boot time** of several seconds, and slower watchdog restarts than an RTOS.
+- Ongoing work: kernel and security updates for the chip, plus supply and documentation risk for small vendors.
+- Plugins are no longer limited to scripts, which is a benefit.
+
+### Claude's suggested path
+
+1. **Measure first.** Run the planner and pre-processing on a cheap microcontroller dev board with a realistic 100 MB file. This answers "is A enough?" with real numbers, not estimates.
+2. In parallel, look at **B or C** to see whether a Linux-capable host is acceptable without BGA work. **B (a SoM)** is the lowest-risk way to try Linux without learning DDR routing.
+3. Choose after the measurement. Avoid D unless a part forces it.
+
 ## Open
 
-- Confirm the host class recommendation.
+- **Host class: undecided.** Jonathan wants more deliberation (see above). Next step is the measurement in item 1.
 - Network side (Wi-Fi/Ethernet, camera add-on) and how it relates to the host.
 - Motion module hardware (controller, drivers, closed-loop/FOC support, heater power stage with current measurement).
 - Module connectors, cabling and the stop-line wiring.
