@@ -32,3 +32,4 @@ Option 1. The host owns kinematics, look-ahead, the S-curve, true arcs, input sh
 - Execution depends on clock sync (≤ 10 µs).
 - Modules must still protect themselves: starvation and confirmed link loss (50 ms) each trigger a controlled stop. Queue depth ~200 ms.
 - **Open:** how a pause keeps all axes on the path (module-side stop primitive vs a host-prepared stop trajectory in the queue); stopped-position feedback to the host.
+- **Resolved:** a pause keeps all axes on the path because the host sends a **precomputed stop trajectory with every segment**, and modules switch to it on a stop command. Modules stay pure executors. Bus traffic roughly doubles, which the bandwidth budget must cover. Pause then ends with a host-planned park move at reduced speed.

@@ -31,7 +31,7 @@ Interviewed bottom-up, because motion timing sets the budgets for everything abo
 | Executing a trajectory (step or commutation timing) against the shared clock | **Module** | Includes closed-loop control on modules that support it. |
 | Move queue and queue-starvation behavior | **Module** | If the queue runs dry, decelerate safely to a stop on its own. |
 | Link-loss detection and response | **Module** | See below. |
-| Controlled stop primitive | **Module** | A small, fixed capability (not planning). See pause below. |
+| Switching to the stop trajectory on a stop command | **Module** | Not planning: the host supplies the stop trajectory. See pause below. |
 | Clock synchronization | **Module and host protocol** | Modules share a time base. |
 
 ### Data flow (host to module)
@@ -55,11 +55,11 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 
 - **Pause/cancel:** A broadcast stop command flushes every module's queue, and all modules decelerate together so the path is kept. The host remembers where every axis stopped, so **resume continues exactly from the stopped point**. Klipper's multi-second pause latency is not acceptable.
 - **After the stop, a park move.** On pause, the toolhead then moves to a **predetermined pause location at a reduced speed**, as in Klipper. This is an ordinary host-planned move. On resume, the toolhead returns to the stopped point and the print continues (Jonathan).
-- **How all modules stop along the path** in the first moments, before the park move, is **open**: the park move doesn't answer it, because the host can't re-plan within the 20 ms budget.
+- **Stopping on the path:** With every trajectory segment, the **host also sends a precomputed stop trajectory** that is always valid. On a stop command, each module switches to its stop trajectory, so all axes decelerate together along the path with no re-planning inside the 20 ms budget. Modules stay pure executors (Jonathan's choice). Cost: bus traffic roughly doubles, which Phase 3's bandwidth budget must cover.
 - **Emergency stop:** Separate from pause. Immediate, with no planned deceleration. What it does to motors and heaters follows the tiered fault response (inventory Area 7 review).
 
 ### Open for this layer
 
-- How pause keeps all axes on the path when the host owns planning (a small module-side stop primitive, or a host-prepared stop trajectory that always sits in the queue).
+- Bus bandwidth budget with the stop trajectory included (see Pause).
 - How the host is notified of the actual stopped position (feedback rate and accuracy).
 - Segment format and the interface (interfaces section).
