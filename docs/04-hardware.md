@@ -55,7 +55,7 @@ The Phase 3 architecture puts safety on the modules (link-loss stops, heater pro
 | Route | What you design | Difficulty | Notes |
 |---|---|---|---|
 | **A. Microcontroller-class host** (RTOS) | Simple 4-layer board, no BGA needed for common parts | Lowest | Pre-processing time is the risk (~35 s estimated vs 30 s). |
-| **B. System-on-module (SoM) on our mainboard** | A carrier board with a connector or edge pads. The module holds the chip, RAM, storage and power parts. | Moderate. **No BGA or DDR routing by you.** | Costs more per unit and depends on the module vendor staying in supply. **Needs Jonathan to confirm this fits C1** (a module on our board, not an external SBC). |
+| **B. System-on-module (SoM) on our mainboard** | A carrier board with a connector or edge pads. The module holds the chip, RAM, storage and power parts. | Moderate. **No BGA or DDR routing by you.** | Costs more per unit and depends on the module vendor staying in supply. **Jonathan confirmed this fits C1**: a module that is part of our mainboard is allowed. |
 | **C. Chip with RAM inside the package** (some small Allwinner and Rockchip parts) | A 4-layer board with the chip, power parts and storage. The RAM is already in the package, so **no DDR routing**. | Moderate. Some of these come in leaded or QFN-style packages, which are easier than BGA (**verify per part**). | Limited RAM (tens to ~256 MB), and long-term supply and documentation vary. |
 | **D. Application processor with external DDR** (typical BGA) | BGA fanout, DDR length matching and impedance control, power sequencing, usually 6+ layers | **Highest** | The "never routed BGA" route. Doable, but a real learning project and a likely respin or two. |
 
