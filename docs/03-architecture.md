@@ -120,4 +120,10 @@ Not every machine has a screen, so adoption can't depend on confirming at the ma
 
 Not selected: a code printed on the machine, and a physical button press.
 
-- Open: what the API serves without a secret (e.g. discovery for adoption, S6); transport protection of the secret; how a secret is rotated or reset.
+- Open: transport protection of the secret; how a secret is rotated or reset.
+
+### Discovery
+
+- **Machines announce themselves on the local network** (Jonathan's choice). Each machine broadcasts a small announcement **without secrets**: name, machine type, and whether it is claimed. The desktop tool lists what it hears, which is how adoption (S6, ≤ 1 minute) and the fleet view start with no cloud (C2).
+- Limits: works on one local network. Machines on other networks or behind a user-managed tunnel (G2) can't be found by announcement alone; manual address entry was not selected, so reaching them is **open**.
+- The announcement answers the earlier open question about what the API serves without a secret: discovery information only.
