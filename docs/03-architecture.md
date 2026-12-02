@@ -60,6 +60,7 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 - **Emergency stop:** Separate from pause. Immediate, with no planned deceleration. What it does to motors and heaters follows the tiered fault response (inventory Area 7 review).
   - **Two paths:** a highest-priority **network broadcast**, plus an **independent hardware stop line** shared by all modules so they all see it at the same time. The line is a simple level (high or low means stop).
   - **Not every module supports the line** (a hardware limit, e.g. third-party boards with a companion module). Modules without it rely on the network broadcast and the 50 ms confirmed-link-loss rule.
+  - **Outcome:** on an emergency stop, **heaters go off and motors go off at once** (like Klipper's shutdown). Axes may drop or drift under load. This is accepted; only the stop line and the serious-fault tier trigger it.
   - **Any module with line support may assert it**, and a physical e-stop button can too. The line's resting state is "run", and a **broken or unplugged line reads as stop (fail-safe)**.
 
 ### Open for this layer
