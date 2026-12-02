@@ -160,3 +160,14 @@ Open for Phase 3: whether the shell-command escape hatch (Klipper's `gcode_shell
 | Firmware update with rollback, for the machine and its modules | **Redesign** | Klipper has no built-in safe update path. Updates must roll back automatically on failure, and run fleet-wide (S7). | S1, S7 |
 | Logs and diagnostic export | **Redesign** | A support bundle exported from the desktop tool, with no command-line access. | S1, U2 |
 | Pre-print health checks | **New** | Verify sensors, heaters, modules and probe before a print starts, and report problems clearly. | S1, S3 |
+
+## Area 9 — Klipper's host stack
+
+| Klipper feature | Class | Reason | Goal |
+|---|---|---|---|
+| Moonraker (the API layer) | **Redesign** | A **documented API** exposed by the machine, used by the desktop tool, the mobile app (U3) and third parties. It serves no browser page. | U2, U3, C5 |
+| Web UIs (Mainsail, Fluidd) | **Drop** | The machine serves no browser UI. Replaced by the desktop tool (U2), later the mobile app (U3). | U2, U3, C5 |
+| KlipperScreen | **Redesign** | Becomes the on-machine HMI (U1), at minimum matching KlipperScreen functions (S10). | U1, S10 |
+| Webcam / camera streaming (Klipper delegates it to a separate Pi-class computer) | **Redesign** | Microcontrollers don't handle video well. Streaming comes from an **optional camera add-on** that is shown only while observed. The machine runs fully without it (C1). Whether the add-on contains a Pi-class computer is for Phases 3 and 4. | C1, C5, S1 |
+| Notifications and alerts | **Port** (capability) | Print finished, errors, runout and so on, delivered to the desktop tool and mobile app. With no Hatchett cloud (non-goal), delivery paths need a Phase 3 decision. | S1, U2, U3 |
+| Plugin / extension system (Klipper extras) | *Pending* | You asked for an extension system, but Klippy extras compatibility is a non-goal. Needs a clarification. | P4, G3 |
