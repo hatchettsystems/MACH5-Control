@@ -75,4 +75,5 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 - **The heater control loop and thermal runaway protection run on the module that owns the heater.** The module runs the control (PID on legacy hardware; model-based on new hardware, per the Area 2 inventory) and the protection locally. The host sends **targets** and reads **temperatures**.
 - A host or network failure can't leave a heater running unchecked: on **confirmed link loss** the module turns the heater off by itself (heater-specific timing: see below).
 - **Heater link-loss timeout: ~2 s** (not the 50 ms motion rule). Heaters are slow, and a 2 s outage is safe given thermal inertia and the module's own over-temperature cutoff. After 2 s without the host, the module turns the heater off. A short glitch therefore doesn't ruin a print (S1).
-- Open: the control loop rate; how model-based identification (Area 2) is started and where its result is stored; sensor fault handling (open or shorted sensor).
+- **Sensor fault** (open, shorted or wildly out of range): the module turns that heater **off at once** and raises a **serious fault**, so the whole machine goes to its safe state like thermal runaway. Applies to every heater (Jonathan's choice).
+- Open: the control loop rate; how model-based identification (Area 2) is started and where its result is stored; 
