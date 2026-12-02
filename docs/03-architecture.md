@@ -45,7 +45,7 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 | Clock agreement between any two motion modules, during a print | **≤ 10 µs** | At 500 mm/s a 10 µs error is about 5 µm of position difference, well below print resolution (S2). Chosen by Jonathan. |
 | Move queue depth (how far ahead the host keeps each module) | **~200 ms** | Rides through short network hiccups. Pause no longer waits for the queue, since it flushes it. |
 | Confirmed link loss (no host messages) | **50 ms** | Shorter than the ~200 ms queue, so a module starts its safe stop with the queue still full. Risk: a busy host or network glitch beyond 50 ms stops a print, which counts against S1; watch this in soak testing. |
-| Pause/cancel: command to deceleration start on every module | **≤ 20 ms** | Pause should respond as fast as an e-stop (Jonathan). Physically the carriage still decelerates within its jerk and acceleration limits. |
+| Pause/cancel: pause command received by the host to deceleration start on every module | **≤ 50 ms** | Relaxed from 20 ms (Jonathan). The host now computes the stop trajectory on pause and sends it, so this includes compute and bus time. Still imperceptible to a user. Physically the carriage decelerates within its jerk and acceleration limits. |
 
 ### Link failure
 
@@ -55,7 +55,7 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 
 - **Pause/cancel:** A broadcast stop command flushes every module's queue, and all modules decelerate together so the path is kept. The host remembers where every axis stopped, so **resume continues exactly from the stopped point**. Klipper's multi-second pause latency is not acceptable.
 - **After the stop, a park move.** On pause, the toolhead then moves to a **predetermined pause location at a reduced speed**, as in Klipper. This is an ordinary host-planned move. On resume, the toolhead returns to the stopped point and the print continues (Jonathan).
-- **Stopping on the path:** With every trajectory segment, the **host also sends a precomputed stop trajectory** that is always valid. On a stop command, each module switches to its stop trajectory, so all axes decelerate together along the path with no re-planning inside the 20 ms budget. Modules stay pure executors (Jonathan's choice). Cost: bus traffic roughly doubles, which Phase 3's bandwidth budget must cover.
+- **Stopping on the path:** The host **computes the stop trajectory only when pause is requested** and sends it to every module (Jonathan; this replaces the earlier design of sending a stop trajectory with every segment). Each module switches to it, so all axes decelerate together along the path. Budget: ≤ 50 ms from the pause command to deceleration start. Modules stay pure executors. Because plugins share the host's environment, the pause path must have scheduling priority over plugin code.
 - **Stopped position:** The host **computes the stop point from the stop trajectory** and the stop time. No position reporting is needed for resume (Jonathan's choice). Trade-off: a missed step or tracking lag in a module isn't seen by the host at that point. This is covered by whatever step-loss detection a module has (Layer 5 interview).
 - **Emergency stop:** Separate from pause. Immediate, with no planned deceleration. What it does to motors and heaters follows the tiered fault response (inventory Area 7 review).
   - **Two paths:** a highest-priority **network broadcast**, plus an **independent hardware stop line** shared by all modules so they all see it at the same time. The line is a simple level (high or low means stop).
@@ -65,7 +65,7 @@ Compact **per-axis trajectory segments** with start timestamps in the shared tim
 
 ### Open for this layer
 
-- Bus bandwidth budget with the stop trajectory included (see Pause).
+- Bus bandwidth budget (see Bandwidth).
 - Segment format and the interface (interfaces section).
 
 ## Layer 5 — Drivers and sensors
@@ -180,3 +180,9 @@ At launch the fleet view offers (Jonathan's choices):
 - **Each machine runs its own queue, and the desktop tool schedules** (Jonathan's choice). The tool decides which machine gets which job and may reorder, and the machine starts the next queued job itself. **Closing the tool doesn't stop printing**, and a machine still works through jobs already on its drive when air-gapped.
 - Flow: the tool uploads the file to a machine's USB drive (Phase 2), adds it to that machine's queue, and the machine pre-processes and runs it.
 - Open: what the machine does between jobs (bed clearing, cooldown, wait for the user); who decides a machine is "free"; behavior if a queued file is missing from the drive.
+
+### Bandwidth (module network)
+
+- The stop trajectory no longer adds standing traffic: it is sent only on pause. Normal print traffic is trajectory segments, heater and sensor data, clock sync and probe streams.
+- Rough estimate (unverified): 8 axes at ~100 segments/s each is on the order of 1 Mbit/s including overhead, well within CAN FD capacity. Probe and accelerometer streams are the heaviest bursts.
+- Open: the bus bit rates and topology (C6 gives CAN FD; rates are for Phase 4), a utilization cap (Jonathan unsure: needs the real segment size), priority of pause and stop messages over normal traffic, and what happens to traffic when a burst (e.g. input-shaping capture) runs during a print.
