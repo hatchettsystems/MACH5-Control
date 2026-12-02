@@ -1,6 +1,6 @@
 # 01 — Goals
 
-Status: **DRAFT — awaiting sign-off by Jonathan**
+Status: **DRAFT — all interview questions answered; awaiting sign-off by Jonathan**
 
 ## Purpose
 
@@ -38,26 +38,42 @@ Ranked. When goals conflict, the higher one wins.
 | S2 | Performance | On a Hatchett reference machine, print quality (ringing, dimensional accuracy) is equal to or better than Klipper at equal or higher acceleration. | A/B benchmark prints against a Klipper baseline on the same machine. |
 | S3 | Ease of setup | Hatchett machines require zero manual configuration. | Unbox-to-first-print with no file edits or terminal. |
 | S4 | Cost | No numeric target. Cost is a tiebreaker only. | — |
+| S5 | Fleet (P3) | One management instance supports at least 50 printers without degradation. | Load test with 50 real or simulated printers. |
+| S6 | Fleet (P3) | A new printer is discovered and adopted into the fleet in ≤ 1 minute. | Timed from power-on to adopted. |
+| S7 | Fleet (P3) | Fleet-wide firmware update of 50 printers completes in ≤ 30 minutes, with automatic rollback of any printer that fails. | Timed update run, with injected failures. |
+| S8 | Fleet (P3) | Fleet view shows printer state ≤ 1 second stale. | Measured end to end under the S5 load. |
+| S9 | Ease of setup | A competent builder gets a non-Hatchett printer printing in ≤ 1 hour using a guided config tool. | Timed trial with builders who have not seen MACH5 before. |
 
-Open: no measurable criteria were set yet for fleet management (P3), third-party onboarding, or "no SBC" (P1). These are covered as constraints below but may need numeric targets. See Open questions.
+Open: "No SBC" (P1) is covered as constraint C1. See Open questions.
 
 ## Hard constraints
 
 - **C1. No SBC / no external Linux computer.** The machine runs fully without a Pi-class computer attached.
 - **C2. Offline / local network only.** Core printing and management never require a cloud service or internet connection.
-- **C3. Open source.** License TBD (see Open questions).
-- **C4. Klipper G-code compatibility.** Existing slicer output and common G-code macros keep working without changes.
+- **C3. Source-available, open forks, no manufacturer redistribution.** Intent (license text to be settled in an ADR with legal review):
+  - Anyone may use, modify and run it, including to make money (print farms, small businesses, hobbyists selling prints).
+  - Forks and derivatives must be published openly, not closed.
+  - A manufacturer may not sell machines that ship with MACH5 without a separate agreement with Hatchett.
+  - Note: because of the manufacturer restriction this is *not* OSI "open source"; call it source-available in public materials. Third-party **printers** are supported (users and hobbyist builders), but commercial machine vendors need a license from Hatchett.
+- **C4. Standard G-code compatibility.** Standard motion/temperature G-code as emitted by common slicers (G0/G1/G2/G3, G28, G90/G91, M104/M109/M140/M190, M106/M107 and similar) works unchanged. Klipper extended commands (`SET_*`, `PRINT_START` parameters) and `gcode_macro`/Jinja macros are **not** covered; the import tool (G1) may translate what it can.
 
 ## Non-goals
 
 - Non-FDM machines (CNC, laser, resin, etc.).
 - Slicing or CAM. MACH5 consumes G-code and never generates it.
+- A Hatchett-hosted cloud or remote-access service. Remote access is always user-supplied and user-managed.
+- Runtime compatibility with Klipper `printer.cfg` files or Klippy extras (Python plugins). MACH5 has its own configuration model. A **one-time import tool** converting `printer.cfg` to MACH5 config is a goal (G1); runtime compatibility is not.
+
+## Secondary goals
+
+- **G1.** One-time Klipper `printer.cfg` import tool, to ease migration.
+- **G2.** Let the user point MACH5 at a tunnel or gateway they supply and manage (configuration support only; Hatchett provides and operates no such service).
 
 ## Open questions
 
-1. **License** for C3 (e.g. GPLv3, MIT/Apache-2.0, other)?
-2. **Klipper config/plugin compatibility** (`printer.cfg`, Klippy extras): not chosen as a non-goal. In scope, out of scope, or deferred? C4 covers G-code only.
-3. **Cloud/remote access service:** not chosen as a non-goal. Does Hatchett ever host one, or is remote access always user-provided? C2 only says it can't be required.
-4. **Numeric targets** for fleet management (e.g. fleet size supported, time to onboard a printer) and third-party onboarding.
-5. **Scope of "G-code compatibility"** in C4: which commands/macros define "common"?
-6. Timeline, budget and team-size constraints were offered but not given.
+1. **License text** for C3: intent is recorded above; the actual license (custom, or a base like GPLv3/PolyForm plus a manufacturer clause) needs an ADR and legal review. Should Hatchett offer a commercial license to manufacturers?
+2. ~~Klipper config/plugin compatibility~~ Resolved: import tool only (G1); no runtime compatibility.
+3. ~~Cloud/remote access service~~ Resolved: non-goal for Hatchett to host; user-supplied tunnel/gateway pointer is a goal (G2).
+4. ~~Numeric targets~~ Resolved: fleet (S5–S8) and third-party onboarding (S9).
+5. ~~Scope of G-code compatibility~~ Resolved: standard G-code only (C4).
+6. ~~Timeline, budget, team size~~ Resolved: none to record.
