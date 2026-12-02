@@ -78,10 +78,25 @@ Estimate only. Pre-processing is the heaviest job. A single entry-level Cortex-A
 
 ## Open
 
-- **Host class: undecided.** Jonathan wants more deliberation (see above). Next step is the measurement in item 1.
+- **Host class: provisionally the ESP32-P4 class** (Jonathan: comfortable with it if it can do the job). Still to verify: the CAN FD path (see below), USB host, and a pre-processing benchmark. Fallback is a Linux-capable module with the same connector.
 - Network side (Wi-Fi/Ethernet, camera add-on) and how it relates to the host.
 - Motion module hardware (controller, drivers, closed-loop/FOC support, heater power stage with current measurement).
 - Module connectors, cabling and the stop-line wiring.
 - Companion module for existing boards.
 - USB storage module.
 - Power and safety hardware.
+
+## Direction: the AP board as its own module (Jonathan, provisional)
+
+**The application-processor (AP) board is its own module**, with a standard connector, as Bambu splits its AP and MC boards. Jonathan's reasons: flexibility to use other hardware with it, including legacy hardware, and swapping the host class without redesigning the rest. Contents of the AP module (Claude's proposal, to confirm):
+
+- Host chip (provisionally ESP32-P4 class) with PSRAM, USB host for the drive, and a display output for the HMI.
+- A **CAN FD bridge**, because search results describe the P4's TWAI controllers as CAN 2.0 only, **not CAN FD** (C6 needs CAN FD). **Unverified: check the datasheet.** A bridge microcontroller or an external CAN FD controller fills the gap. This matches the parked "Motion Bridge" idea.
+- A network chip for Wi-Fi (the parked "Network Bridge" idea), unless Ethernet only. The P4 itself has an Ethernet MAC but, from Claude's memory, no built-in Wi-Fi (**verify**).
+- Connector carrying: CAN FD, power, the stop line, USB, display.
+
+The same connector lets a Linux-capable module replace it later if the benchmark fails.
+
+## Reference: Bambu Lab (from web results, partly unconfirmed)
+
+- Bambu splits an AP board (compute, Wi-Fi) from an MC board (motion) and a toolhead board. The P1/A1 line's AP board uses an ESP32-S3, which is why the P1S has no USB host. A spec sheet for another model lists a quad A7 application processor (probably X1; unconfirmed). Chip names for the motion side weren't confirmed. This shows both host classes ship at scale.
